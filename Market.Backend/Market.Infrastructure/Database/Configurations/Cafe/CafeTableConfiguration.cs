@@ -17,6 +17,8 @@ namespace Market.Infrastructure.Database.Configurations.Cafe
             builder.Property(x => x.IsEnabled).IsRequired();
 
             builder.HasIndex(x => x.TableNumber).IsUnique().HasFilter("[IsDeleted] = 0");
+            builder.Property(x => x.TableToken).IsRequired().IsUnicode().HasMaxLength(64);
+            builder.HasIndex(x => x.TableToken).IsUnique();
         }
     }
 }
