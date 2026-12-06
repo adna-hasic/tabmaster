@@ -23,6 +23,7 @@ import { ExchangeRatesComponent } from './finance/exchange-rates/exchange-rates.
 import { AdminSettingsComponent } from './admin-settings/admin-settings.component';
 import { TablesComponent } from './tables/tables.component';
 import { TableUpsertComponent } from './tables/table-upsert/table-upsert.component';
+import { TableQrCodeComponent } from './tables/table-qr-code/table-qr-code.component';
 
 @NgModule({
   declarations: [
@@ -44,6 +45,7 @@ import { TableUpsertComponent } from './tables/table-upsert/table-upsert.compone
     AdminSettingsComponent,
     TablesComponent,
     TableUpsertComponent,
+    TableQrCodeComponent
   ],
   imports: [
     AdminRoutingModule,

@@ -31,6 +31,12 @@ export class TablesApiService {
     return this.http.get<GetTableByIdQueryDto>(`${this.baseUrl}/${id}`);
   }
 
+  getQrCode(id: number): Observable<Blob> {
+  return this.http.get(`${this.baseUrl}/${id}/qr-code`, {
+    responseType: 'blob',
+  });
+  }
+  
   create(payload: CreateTableCommand): Observable<CreatedResponse> {
     return this.http.post<CreatedResponse>(this.baseUrl, payload);
   }

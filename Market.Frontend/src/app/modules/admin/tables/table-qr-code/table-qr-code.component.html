@@ -1,0 +1,38 @@
+<h2 mat-dialog-title>
+  {{ 'TABLES.QR_TITLE' | translate: { number: table.tableNumber } }}
+</h2>
+
+<mat-dialog-content>
+  @if (imageUrl(); as url) {
+    <img
+      [src]="url"
+      [alt]="'TABLES.QR_TITLE' | translate: { number: table.tableNumber }"
+      style="display: block; width: 100%; max-width: 280px; height: auto; margin: auto;"
+    />
+  } @else if (loadFailed()) {
+    <p role="alert">{{ 'TABLES.QR_LOAD_ERROR' | translate }}</p>
+  } @else {
+    <mat-spinner
+      diameter="40"
+      [attr.aria-label]="'TABLES.QR_LOADING' | translate"
+    ></mat-spinner>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>
+    {{ 'TABLES.QR_CLOSE' | translate }}
+  </button>
+
+  @if (imageUrl(); as url) {
+    <a
+      mat-raised-button
+      color="primary"
+      [href]="url"
+      [download]="'table-' + table.tableNumber + '.png'"
+    >
+      <mat-icon>download</mat-icon>
+      {{ 'TABLES.QR_DOWNLOAD' | translate }}
+    </a>
+  }
+</mat-dialog-actions>
