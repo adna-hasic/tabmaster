@@ -271,7 +271,13 @@
     "DELETE_ERROR": "Unable to delete the table.",
     "DELETE_TITLE": "Delete table {{number}}?",
     "DELETE_MESSAGE": "The table will be removed from the list.",
-    "CONFIRM_DELETE": "Delete"
+    "CONFIRM_DELETE": "Delete",
+    "QR_VIEW": "View QR code",
+    "QR_TITLE": "QR code for table {{number}}",
+    "QR_DOWNLOAD": "Download PNG",
+    "QR_LOADING": "Loading QR code",
+    "QR_LOAD_ERROR": "Unable to load the QR code. Please try again.",
+    "QR_CLOSE": "Close"
   },
   "PRODUCT_CATEGORIES": {
     "TITLE": "Product Categories",

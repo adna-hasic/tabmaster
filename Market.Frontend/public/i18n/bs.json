@@ -271,8 +271,15 @@
     "DELETE_ERROR": "Brisanje stola nije uspjelo.",
     "DELETE_TITLE": "Obrisati sto {{number}}?",
     "DELETE_MESSAGE": "Sto će biti uklonjen iz liste.",
-    "CONFIRM_DELETE": "Obriši"
+    "CONFIRM_DELETE": "Obriši",
+    "QR_VIEW": "Prikaži QR kod",
+    "QR_TITLE": "QR kod za sto {{number}}",
+    "QR_DOWNLOAD": "Preuzmi PNG",
+    "QR_LOADING": "Učitavanje QR koda",
+    "QR_LOAD_ERROR": "Učitavanje QR koda nije uspjelo. Pokušajte ponovo.",
+    "QR_CLOSE": "Zatvori"
   },
+  
   "PRODUCT_CATEGORIES": {
     "TITLE": "Kategorije Proizvoda",
     "SUBTITLE": "Upravljanje kategorijama proizvoda",

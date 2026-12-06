@@ -14,6 +14,7 @@ import {
 } from '../../shared/models/dialog-config.model';
 import { FitConfirmDialogComponent } from '../../shared/components/fit-confirm-dialog/fit-confirm-dialog.component';
 import { TableUpsertComponent } from './table-upsert/table-upsert.component';
+import { TableQrCodeComponent } from './table-qr-code/table-qr-code.component';
 
 @Component({
   selector: 'app-tables',
@@ -107,6 +108,13 @@ export class TablesComponent
         );
         this.loadPagedData();
       }
+    });
+  }
+  onShowQrCode(table: ListTablesQueryDto): void {
+    this.dialog.open(TableQrCodeComponent, {
+      width: '420px',
+      maxWidth: '90vw',
+      data: table,
     });
   }
 

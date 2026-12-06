@@ -45,11 +45,20 @@ namespace Market.Infrastructure.Migrations
                     b.Property<int>("TableNumber")
                         .HasColumnType("int");
 
+                    b.Property<string>("TableToken")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(true)
+                        .HasColumnType("nvarchar(64)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("TableNumber")
                         .IsUnique()
                         .HasFilter("[IsDeleted] = 0");
+
+                    b.HasIndex("TableToken")
+                        .IsUnique();
 
                     b.ToTable("CafeTables", (string)null);
                 });
