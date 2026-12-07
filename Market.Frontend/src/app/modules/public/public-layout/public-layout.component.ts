@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { TableSessionService } from '../../../core/services/table-session/table-session-service';
 
 /**
  * Layout javnog dijela: zaglavlje + stranica (router-outlet) + podnožje.
@@ -11,5 +12,6 @@ import { Component } from '@angular/core';
   styleUrl: './public-layout.component.scss',
 })
 export class PublicLayoutComponent {
+  readonly tableSession = inject(TableSessionService);
   currentYear = new Date().getFullYear();
 }
