@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { buildHttpParams } from '../../core/models/build-http-params';
-import { GetCatalogHomeQueryDto, GetCatalogHomeRequest } from './catalog-api.model';
+import { GetCatalogHomeQueryDto, GetCatalogHomeRequest, GetMenuQueryDto, } from './catalog-api.model';
 
 @Injectable({
   providedIn: 'root'
@@ -19,5 +19,9 @@ export class CatalogApiService {
   getHome(request?: GetCatalogHomeRequest): Observable<GetCatalogHomeQueryDto> {
     const params = request ? buildHttpParams(request) : undefined;
     return this.http.get<GetCatalogHomeQueryDto>(`${this.baseUrl}/home`, { params });
+  }
+
+  getMenu(): Observable<GetMenuQueryDto> {
+    return this.http.get<GetMenuQueryDto>(`${this.baseUrl}/menu`);
   }
 }

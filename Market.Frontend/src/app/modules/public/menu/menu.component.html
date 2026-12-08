@@ -1,0 +1,107 @@
+<header class="menu-header">
+  <div class="menu-container menu-header__inner">
+    <span class="menu-brand">
+      <mat-icon aria-hidden="true">local_cafe</mat-icon>
+      TabMaster
+    </span>
+    @if (table(); as session) {
+      <span class="menu-table">
+        {{ 'MENU.TABLE' | translate: { number: session.tableNumber } }}
+      </span>
+    }
+  </div>
+</header>
+
+<main class="menu-container menu-main">
+  <div class="menu-intro">
+    <p class="menu-intro__eyebrow">{{ 'MENU.EYEBROW' | translate }}</p>
+    <h1>{{ 'MENU.TITLE' | translate }}</h1>
+    <p>{{ 'MENU.WELCOME' | translate }}</p>
+    @if (!table()) {
+      <p class="menu-table-hint">{{ 'MENU.TABLE_HINT' | translate }}</p>
+    }
+  </div>
+
+  @if (loading()) {
+    <p class="menu-state" role="status">{{ 'MENU.LOADING' | translate }}</p>
+  } @else if (loadFailed()) {
+    <p class="menu-state" role="alert">{{ 'MENU.LOAD_ERROR' | translate }}</p>
+  } @else if (menu(); as data) {
+    @if (data.products.length === 0) {
+      <p class="menu-state">{{ 'MENU.EMPTY' | translate }}</p>
+    } @else {
+      <div class="menu-search">
+        <mat-icon aria-hidden="true">search</mat-icon>
+        <input
+          #searchInput
+          type="search"
+          [attr.aria-label]="'MENU.SEARCH_LABEL' | translate"
+          [placeholder]="'MENU.SEARCH_PLACEHOLDER' | translate"
+          [value]="searchTerm()"
+          (input)="searchTerm.set(searchInput.value)"
+        />
+
+        @if (searchTerm()) {
+          <button
+            type="button"
+            [attr.aria-label]="'MENU.CLEAR_SEARCH' | translate"
+            (click)="clearSearch(); searchInput.focus()"
+          >
+            <mat-icon aria-hidden="true">close</mat-icon>
+          </button>
+        }
+      </div>
+
+      <div class="menu-categories" role="group" [attr.aria-label]="'MENU.CATEGORIES_LABEL' | translate">
+        <button
+          type="button"
+          [attr.aria-pressed]="selectedCategoryId() === null"
+          (click)="selectedCategoryId.set(null)"
+        >
+          {{ 'MENU.ALL_CATEGORIES' | translate }}
+        </button>
+
+        @for (category of data.categories; track category.id) {
+          <button
+            type="button"
+            [attr.aria-pressed]="selectedCategoryId() === category.id"
+            (click)="selectedCategoryId.set(category.id)"
+          >
+            {{ category.name }}
+          </button>
+        }
+      </div>
+
+      @if (filteredProducts().length === 0) {
+        <p class="menu-state" role="status">{{ 'MENU.NO_RESULTS' | translate }}</p>
+      } @else {
+        <ul class="menu-grid">
+          @for (product of filteredProducts(); track product.id) {
+            <li class="menu-card">
+              <div class="menu-card__media">
+                @let imageUrl = product.imageUrl | apiUrl;
+                @if (imageUrl && !imageFailed(product.id)) {
+                  <img
+                    [src]="imageUrl"
+                    alt=""
+                    loading="lazy"
+                    (error)="markImageFailed(product.id)"
+                  />
+                } @else {
+                  <mat-icon aria-hidden="true">local_cafe</mat-icon>
+                }
+              </div>
+              <div class="menu-card__body">
+                <h2>{{ product.name }}</h2>
+                @if (product.description) {
+                  <p class="menu-card__description">{{ product.description }}</p>
+                }
+                <p class="menu-card__price">{{ product.price | currency:'BAM':'KM':'1.2-2':'bs-BA' }}</p>
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    }
+  }
+</main>

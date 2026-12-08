@@ -44,7 +44,7 @@ export class TableEntryComponent implements OnInit {
       takeUntilDestroyed(this.destroyRef)
     ).subscribe(({ token, tableNumber }) => {
       this.tableSession.setTable(token, tableNumber);
-      void this.router.navigateByUrl('/', { replaceUrl: true });
+      void this.router.navigateByUrl('/menu', { replaceUrl: true });
     });
   }
 }

@@ -8,8 +8,10 @@ import { CheckoutComponent } from './checkout/checkout.component';
 import { ConverterComponent } from './converter/converter.component';
 import { myAuthData, myAuthGuard } from '../../core/guards/my-auth-guard';
 import { TableEntryComponent } from './table-entry/table-entry.component';
+import { MenuComponent } from './menu/menu.component';
 
 const routes: Routes = [
+  { path: 'menu', component: MenuComponent },
   {
     path: '',
     component: PublicLayoutComponent,
