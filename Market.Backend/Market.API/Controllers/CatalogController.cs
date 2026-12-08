@@ -1,4 +1,5 @@
 using Market.Application.Modules.Catalog.CatalogHome.Queries.GetCatalogHome;
+using Market.Application.Modules.Catalog.Menu.Queries.GetMenu;
 
 namespace Market.API.Controllers;
 
@@ -16,5 +17,12 @@ public class CatalogController(ISender sender) : ControllerBase
     {
         var result = await sender.Send(query, ct);
         return result;
+    }
+
+    [HttpGet("menu")]
+    [AllowAnonymous]
+    public async Task<GetMenuQueryDto> GetMenu(CancellationToken cancellationToken)
+    {
+        return await sender.Send(new GetMenuQuery(), cancellationToken);
     }
 }
