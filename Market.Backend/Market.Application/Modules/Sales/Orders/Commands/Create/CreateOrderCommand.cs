@@ -2,6 +2,8 @@
 
 public class CreateOrderCommand : IRequest<int>
 {
+    [JsonIgnore]
+    public string? GuestTableToken { get; set; }
     public string? Note { get; set; }
 
     public List<CreateOrderCommandItem> Items { get; set; } = [];

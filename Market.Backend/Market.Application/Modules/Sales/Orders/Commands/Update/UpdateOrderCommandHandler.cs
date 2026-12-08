@@ -15,7 +15,7 @@ public class UpdateOrderCommandHandler(IAppDbContext ctx, IAppCurrentUser curren
 
         if (!currentUser.IsAdmin)
         {
-            q = q.Where(x => x.MarketUserId == currentUser.UserId);
+            q = q.Where(x => x.MarketUserId != null && x.MarketUserId == currentUser.UserId);
         }
 
         var order = await q

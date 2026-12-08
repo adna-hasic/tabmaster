@@ -32,11 +32,18 @@ export class TablesApiService {
   }
 
   getQrCode(id: number): Observable<Blob> {
-  return this.http.get(`${this.baseUrl}/${id}/qr-code`, {
-    responseType: 'blob',
-  });
+    return this.http.get(`${this.baseUrl}/${id}/qr-code`, {
+      responseType: 'blob',
+    });
   }
-  
+
+  getByToken(token: string): Observable<{ tableNumber: number }> {
+    return this.http.get<{ tableNumber: number }>(
+      `${environment.apiUrl}/api/table-session`,
+      { params: { token } }
+    );
+  }
+
   create(payload: CreateTableCommand): Observable<CreatedResponse> {
     return this.http.post<CreatedResponse>(this.baseUrl, payload);
   }

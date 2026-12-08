@@ -11,7 +11,7 @@ import {CartItemsComponent} from './components/cart-items/cart-items.component';
 import {CartPageComponent} from './cart-page/cart-page.component';
 import {CheckoutComponent} from './checkout/checkout.component';
 import {ConverterComponent} from './converter/converter.component';
-
+import { TableEntryComponent } from './table-entry/table-entry.component';
 
 @NgModule({
   declarations: [
@@ -24,7 +24,8 @@ import {ConverterComponent} from './converter/converter.component';
     // dijelovi stranica
     ProductCardComponent,
     PromotionsCarouselComponent,
-    CartItemsComponent
+    CartItemsComponent,
+    TableEntryComponent
   ],
   imports: [
     SharedModule,

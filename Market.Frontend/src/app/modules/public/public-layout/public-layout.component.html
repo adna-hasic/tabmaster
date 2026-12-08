@@ -4,6 +4,9 @@
 
   <!-- Stranica (landing, pretraga, korpa, checkout, konvertor) -->
   <main class="public-content">
+    @if (tableSession.table(); as table) {
+    <p>Sto {{ table.tableNumber }}</p>
+    }
     <router-outlet></router-outlet>
   </main>
 

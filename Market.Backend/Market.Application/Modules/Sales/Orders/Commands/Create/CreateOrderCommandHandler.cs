@@ -1,5 +1,6 @@
 ﻿using Market.Domain.Entities.Sales;
 using System.Globalization;
+using Market.Application.Modules.Cafe.Tables;
 
 namespace Market.Application.Modules.Sales.Orders.Commands.Create;
 
@@ -9,8 +10,18 @@ public class CreateOrderCommandHandler(IAppDbContext ctx, IAppCurrentUser curren
     public async Task<int> Handle(CreateOrderCommand request, CancellationToken ct)
     {
         // Input format (items not empty, quantities, duplicates) is checked by CreateOrderCommandValidator.
-        var userId = currentUser.UserId
-            ?? throw new MarketUnauthorizedException("Korisnik nije prijavljen.");
+        var userId = currentUser.UserId;
+        int? cafeTableId = null;
+
+        if (request.GuestTableToken is { } token)
+        {
+            var table = await TableTokenLookup.FindActiveAsync(ctx, token, ct);
+            cafeTableId = table.Id;
+        }
+        else if (userId is null)
+        {
+            throw new MarketUnauthorizedException("Korisnik nije prijavljen.");
+        }
 
         #region Create order and set basic properties
         var nowUtc = DateTime.UtcNow;
@@ -18,6 +29,7 @@ public class CreateOrderCommandHandler(IAppDbContext ctx, IAppCurrentUser curren
         {
             ReferenceNumber = GenerateReferenceNumber(nowUtc),
             MarketUserId = userId,
+            CafeTableId = cafeTableId,
             OrderedAtUtc = nowUtc,
             Status = OrderStatusType.Draft,
             TotalAmount = 0m, //

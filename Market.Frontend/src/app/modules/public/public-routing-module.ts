@@ -1,6 +1,5 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-
 import { PublicLayoutComponent } from './public-layout/public-layout.component';
 import { LandingComponent } from './landing/landing.component';
 import { SearchProductsComponent } from './search-products/search-products.component';
@@ -8,6 +7,7 @@ import { CartPageComponent } from './cart-page/cart-page.component';
 import { CheckoutComponent } from './checkout/checkout.component';
 import { ConverterComponent } from './converter/converter.component';
 import { myAuthData, myAuthGuard } from '../../core/guards/my-auth-guard';
+import { TableEntryComponent } from './table-entry/table-entry.component';
 
 const routes: Routes = [
   {
@@ -22,6 +22,10 @@ const routes: Routes = [
       {
         path: 'search',
         component: SearchProductsComponent
+      },
+      {
+        path: 'table/:token',
+        component: TableEntryComponent
       },
       {
         // seedane promocije (prenesene iz V15) vode na /products?... → pretraga.
@@ -58,4 +62,4 @@ const routes: Routes = [
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule]
 })
-export class PublicRoutingModule {}
+export class PublicRoutingModule { }

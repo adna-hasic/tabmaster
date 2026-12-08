@@ -16,7 +16,7 @@ public class OrderEntity : BaseEntity
     /// <summary>
     /// ID of the user who placed the order.
     /// </summary>
-    public required int MarketUserId { get; set; }
+    public int? MarketUserId { get; set; }
 
     /// <summary>
     /// Associated user entity. (optional)
@@ -27,6 +27,7 @@ public class OrderEntity : BaseEntity
     /// Date when the order was placed (UTC).
     /// </summary>
     public required DateTime OrderedAtUtc { get; set; }
+    public int? CafeTableId { get; set; }
 
     /// <summary>
     /// Date when the order was paid (UTC). (optional)
