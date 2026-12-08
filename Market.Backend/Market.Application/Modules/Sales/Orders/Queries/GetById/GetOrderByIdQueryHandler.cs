@@ -11,7 +11,7 @@ public sealed class GetOrderByIdQueryHandler(IAppDbContext ctx, IAppCurrentUser 
 
         if (!currentUser.IsAdmin)
         {
-            q = q.Where(x => x.MarketUserId == currentUser.UserId);
+            q = q.Where(x => x.MarketUserId != null && x.MarketUserId == currentUser.UserId);
         }
 
         var dto = await q
@@ -21,10 +21,10 @@ public sealed class GetOrderByIdQueryHandler(IAppDbContext ctx, IAppCurrentUser 
                 ReferenceNumber = x.ReferenceNumber,
                 User = new GetByIdOrderQueryDtoUser
                 {
-                    UserFirstname = x.MarketUser!.Firstname,
-                    UserLastname = x.MarketUser!.Lastname,
-                    UserAddress = x.MarketUser!.Address,
-                    UserCity = x.MarketUser!.City,
+                    UserFirstname = x.MarketUser == null ? "Gost" : x.MarketUser.Firstname,
+                    UserLastname = x.MarketUser == null ? string.Empty : x.MarketUser.Lastname,
+                    UserAddress = x.MarketUser == null ? null : x.MarketUser.Address,
+                    UserCity = x.MarketUser == null ? null : x.MarketUser.City,
                 },
                 OrderedAtUtc = x.OrderedAtUtc,
                 PaidAtUtc = x.PaidAtUtc,

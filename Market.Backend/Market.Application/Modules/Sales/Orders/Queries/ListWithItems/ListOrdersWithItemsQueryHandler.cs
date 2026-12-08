@@ -10,7 +10,7 @@ public sealed class ListOrdersWithItemsQueryHandler(IAppDbContext ctx, IAppCurre
 
         if (!currentUser.IsAdmin)
         {
-            q = q.Where(x => x.MarketUserId == currentUser.UserId);
+            q = q.Where(x => x.MarketUserId != null && x.MarketUserId == currentUser.UserId);
         }
         var searchTerm = request.Search?.Trim().ToLower() ?? string.Empty;
 
@@ -29,10 +29,10 @@ public sealed class ListOrdersWithItemsQueryHandler(IAppDbContext ctx, IAppCurre
                 ReferenceNumber = x.ReferenceNumber,
                 User = new ListOrdersWithItemsQueryDtoUser
                 {
-                    UserFirstname = x.MarketUser!.Firstname,
-                    UserLastname = x.MarketUser!.Lastname,
-                    UserAddress = x.MarketUser!.Address,
-                    UserCity = x.MarketUser!.City,
+                    UserFirstname = x.MarketUser == null ? "Gost" : x.MarketUser.Firstname,
+                    UserLastname = x.MarketUser == null ? string.Empty : x.MarketUser.Lastname,
+                    UserAddress = x.MarketUser == null ? null : x.MarketUser.Address,
+                    UserCity = x.MarketUser == null ? null : x.MarketUser.City,
                 },
                 OrderedAtUtc = x.OrderedAtUtc,
                 PaidAtUtc = x.PaidAtUtc,

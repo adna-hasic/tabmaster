@@ -1,6 +1,9 @@
 using Market.Application.Common;
 using Market.Application.Modules.Catalog.ProductCategories.Queries.List;
+using Market.Application.Modules.Cafe.Tables.Queries.GetTableByToken;
 using Market.Application.Modules.Sales.Orders.Queries.GetById;
+using Market.Domain.Entities.Cafe;
+using Microsoft.Extensions.DependencyInjection;
 using System.Net;
 using System.Net.Http.Json;
 
@@ -101,5 +104,95 @@ public class OrderIntegrationTests
 
         // Assert
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task GuestOrder_ValidToken_SavesOrderForTableWithoutUser()
+    {
+        var table = await CreateCafeTableAsync(92001);
+        using var admin = await _factory.GetAuthenticatedClientAsync();
+        var productId = await CreateProductAsync(admin, price: 10m);
+        using var guest = _factory.CreateClient();
+
+        var session = await guest.GetFromJsonAsync<GetTableByTokenQueryDto>(
+            $"/api/table-session?token={table.TableToken}");
+        Assert.Equal(table.TableNumber, session!.TableNumber);
+
+        using var request = CreateGuestOrderRequest(table.TableToken, productId);
+        using var response = await guest.SendAsync(request);
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+
+        var orderId = (await response.Content.ReadFromJsonAsync<Dictionary<string, int>>())!["id"];
+        await using var scope = _factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
+        var order = await db.Orders.Include(x => x.Items).SingleAsync(x => x.Id == orderId);
+        Assert.Equal(table.Id, order.CafeTableId);
+        Assert.Null(order.MarketUserId);
+        Assert.Equal(productId, Assert.Single(order.Items).ProductId);
+
+        var orderDetails = await admin.GetFromJsonAsync<GetOrderByIdQueryDto>($"/Orders/{orderId}");
+        Assert.Equal("Gost", orderDetails!.User.UserFirstname);
+
+        using var guestDetails = await guest.GetAsync($"/Orders/{orderId}");
+        Assert.Equal(HttpStatusCode.Unauthorized, guestDetails.StatusCode);
+    }
+
+    [Fact]
+    public async Task GuestOrder_TableDisabledAfterOpeningMenu_RejectsOrder()
+    {
+        var table = await CreateCafeTableAsync(92002);
+        using var guest = _factory.CreateClient();
+        using var session = await guest.GetAsync($"/api/table-session?token={table.TableToken}");
+        Assert.Equal(HttpStatusCode.OK, session.StatusCode);
+
+        await using var scope = _factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
+        var storedTable = await db.CafeTables.SingleAsync(x => x.Id == table.Id);
+        storedTable.IsEnabled = false;
+        await db.SaveChangesAsync();
+
+        using var request = CreateGuestOrderRequest(table.TableToken, productId: 1);
+        using var response = await guest.SendAsync(request);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.False(await db.Orders.AnyAsync(x => x.CafeTableId == table.Id));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("invalid-token")]
+    [InlineData("0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF")]
+    public async Task GuestOrder_MissingInvalidOrUnknownToken_ReturnsNotFound(string? token)
+    {
+        using var guest = _factory.CreateClient();
+        using var request = CreateGuestOrderRequest(token, productId: 1);
+        using var response = await guest.SendAsync(request);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    private async Task<CafeTableEntity> CreateCafeTableAsync(int tableNumber)
+    {
+        await using var scope = _factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
+        var table = new CafeTableEntity { TableNumber = tableNumber };
+        db.CafeTables.Add(table);
+        await db.SaveChangesAsync();
+        return table;
+    }
+
+    private static HttpRequestMessage CreateGuestOrderRequest(string? token, int productId)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Post, "/api/table-session/orders")
+        {
+            Content = JsonContent.Create(new { Items = new[] { new { ProductId = productId, Quantity = 1m } } })
+        };
+
+        if (token is not null)
+        {
+            request.Headers.Add("X-Table-Token", token);
+        }
+
+        return request;
     }
 }
