@@ -1,5 +1,6 @@
 ﻿using Market.Domain.Entities.Sales;
 using Microsoft.EntityFrameworkCore;
+using Market.Domain.Entities.Cafe;
 
 namespace Market.Infrastructure.Database.Configurations.Sales;
 
@@ -22,5 +23,10 @@ public class OrderConfiguration : IEntityTypeConfiguration<OrderEntity>
           // Soft delete (IsDeleted = true) is an UPDATE and never reaches this FK rule.
           .OnDelete(DeleteBehavior.Restrict);
 
+        builder
+        .HasOne<CafeTableEntity>()
+        .WithMany()
+        .HasForeignKey(x => x.CafeTableId)
+        .OnDelete(DeleteBehavior.Restrict);
     }
 }

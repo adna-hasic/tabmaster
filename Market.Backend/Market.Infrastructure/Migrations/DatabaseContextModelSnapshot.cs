@@ -586,13 +586,16 @@ namespace Market.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("CafeTableId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("datetime2");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
-                    b.Property<int>("MarketUserId")
+                    b.Property<int?>("MarketUserId")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("ModifiedAtUtc")
@@ -620,6 +623,8 @@ namespace Market.Infrastructure.Migrations
                         .HasColumnType("decimal(18,2)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CafeTableId");
 
                     b.HasIndex("MarketUserId");
 
@@ -747,11 +752,15 @@ namespace Market.Infrastructure.Migrations
 
             modelBuilder.Entity("Market.Domain.Entities.Sales.OrderEntity", b =>
                 {
+                    b.HasOne("Market.Domain.Entities.Cafe.CafeTableEntity", null)
+                        .WithMany()
+                        .HasForeignKey("CafeTableId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Market.Domain.Entities.Identity.MarketUserEntity", "MarketUser")
                         .WithMany()
                         .HasForeignKey("MarketUserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("MarketUser");
                 });
