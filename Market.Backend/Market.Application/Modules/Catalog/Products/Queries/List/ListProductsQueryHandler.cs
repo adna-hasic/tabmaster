@@ -34,6 +34,7 @@ public sealed class ListProductsQueryHandler(IAppDbContext ctx, IAppCurrentUser 
                 Id = x.Id,
                 Name = x.Name,
                 IsEnabled = x.IsEnabled,
+                IsAvailable = x.IsAvailable,
                 Description = x.Description,
                 Price = x.Price,
                 StockQuantity = x.StockQuantity,

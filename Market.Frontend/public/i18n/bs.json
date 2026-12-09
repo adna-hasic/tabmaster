@@ -348,6 +348,14 @@
     }
   },
   "PRODUCTS": {
+    "AVAILABILITY": {
+      "TITLE": "Dostupnost proizvoda",
+      "AVAILABLE": "Dostupan",
+      "UNAVAILABLE": "Trenutno nedostupan",
+      "MARK_AVAILABLE": "Ozna\u010di dostupnim",
+      "MARK_UNAVAILABLE": "Ozna\u010di nedostupnim",
+      "SAVE_ERROR": "Promjena dostupnosti nije sa\u010duvana."
+    },
     "TITLE": "Proizvodi",
     "SUBTITLE": "Upravljanje proizvodima",
     "SEARCH_PLACEHOLDER": "Pretraži proizvode",

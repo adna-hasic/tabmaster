@@ -42,7 +42,7 @@ public class ProductEntity : BaseEntity
     /// IsEnabled
     /// </summary>
     public bool IsEnabled { get; set; }
-
+    public bool IsAvailable { get; set; } = true;
     /// <summary>
     /// Relative URL of the uploaded product image, e.g. <c>/uploads/products/{guid}.webp</c>. (optional)
     /// Set only by the image upload endpoint; the client shows it as <c>apiUrl + imageUrl</c>.

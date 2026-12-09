@@ -28,6 +28,10 @@ public class ProductConfiguration : IEntityTypeConfiguration<ProductEntity>
             .Property(x => x.ImageUrl)
             .HasMaxLength(ProductEntity.Constraints.ImageUrlMaxLength);
 
+        builder
+            .Property(x => x.IsAvailable)
+            .HasDefaultValue(true);
+
         // Product names are unique (the create/update handlers check it first and return 409;
         // this index is the last guard for two simultaneous requests).
         // Unique only among non-deleted products: a soft-deleted product keeps its row,

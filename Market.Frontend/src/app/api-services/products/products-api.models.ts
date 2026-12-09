@@ -29,6 +29,7 @@ export interface ListProductsQueryDto {
   stockQuantity: number;
   categoryName: string;
   isEnabled: boolean;
+  isAvailable: boolean;
   /** relativna putanja, npr. "/uploads/products/{guid}.webp" (prikaz: pipe apiUrl) ili null */
   imageUrl: string | null;
 }

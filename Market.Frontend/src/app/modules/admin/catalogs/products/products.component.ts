@@ -1,7 +1,9 @@
 // products.component.ts
 
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { finalize } from 'rxjs';
 import { TranslateService } from '@ngx-translate/core';
 import {
   ListProductsRequest,
@@ -12,10 +14,13 @@ import { BaseListPagedComponent } from '../../../../core/components/base-classes
 import { ToasterService } from '../../../../core/services/toaster.service';
 import { DialogHelperService } from '../../../shared/services/dialog-helper.service';
 import { DialogButton } from '../../../shared/models/dialog-config.model';
+import { SharedModule } from '../../../shared/shared-module';
+import { CurrentUserService } from '../../../../core/services/auth/current-user.service';
 
 @Component({
   selector: 'app-products',
-  standalone: false,
+  standalone: true,
+  imports: [SharedModule],
   templateUrl: './products.component.html',
   styleUrl: './products.component.scss'
 })
@@ -29,6 +34,10 @@ export class ProductsComponent
   private dialogHelper = inject(DialogHelperService);
   private translate = inject(TranslateService);
 
+  private readonly destroyRef = inject(DestroyRef);
+  protected readonly isAdmin = inject(CurrentUserService).isAdmin;
+  protected readonly savingAvailability = signal<ReadonlySet<number>>(new Set());
+
   displayedColumns: string[] = [
     'image',
     'name',
@@ -36,6 +45,7 @@ export class ProductsComponent
     'price',
     'stockQuantity',
     'isEnabled',
+    'isAvailable',
     'actions'
   ];
 
@@ -64,6 +74,32 @@ export class ProductsComponent
   }
 
   // === UI Actions ===
+
+  changeAvailability(product: ListProductsQueryDto): void {
+    if (this.savingAvailability().has(product.id)) return;
+
+    const isAvailable = !product.isAvailable;
+    this.savingAvailability.update(ids => new Set([...ids, product.id]));
+    this.api.changeAvailability(product.id, isAvailable)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.savingAvailability.update(
+          ids => new Set([...ids].filter(id => id !== product.id))
+        ))
+      )
+      .subscribe({
+        next: () => {
+          this.items = this.items.map(item =>
+            item.id === product.id ? { ...item, isAvailable } : item
+          );
+        },
+        error: err => {
+          if (err.status !== 403) {
+            this.toaster.error(this.translate.instant('PRODUCTS.AVAILABILITY.SAVE_ERROR'));
+          }
+        }
+      });
+  }
 
   onCreate(): void {
     this.router.navigate(['/admin/products/add']);

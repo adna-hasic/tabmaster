@@ -347,6 +347,14 @@
     }
   },
   "PRODUCTS": {
+    "AVAILABILITY": {
+      "TITLE": "Product availability",
+      "AVAILABLE": "Available",
+      "UNAVAILABLE": "Temporarily unavailable",
+      "MARK_AVAILABLE": "Mark available",
+      "MARK_UNAVAILABLE": "Mark unavailable",
+      "SAVE_ERROR": "Could not save the availability change."
+    },
     "TITLE": "Products",
     "SUBTITLE": "Manage products",
     "SEARCH_PLACEHOLDER": "Search products",
