@@ -54,3 +54,22 @@ export interface GetCatalogHomeQueryDtoStats {
   totalCategories: number;
   totalProducts: number;
 }
+
+export interface GetMenuQueryDto {
+  categories: GetMenuCategoryDto[];
+  products: GetMenuProductDto[];
+}
+
+export interface GetMenuCategoryDto {
+  id: number;
+  name: string;
+}
+
+export interface GetMenuProductDto {
+  id: number;
+  name: string;
+  description: string | null;
+  price: number;
+  categoryId: number;
+  imageUrl: string | null;
+}

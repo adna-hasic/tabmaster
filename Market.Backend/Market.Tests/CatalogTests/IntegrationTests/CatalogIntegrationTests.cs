@@ -1,4 +1,5 @@
 using Market.Application.Modules.Catalog.CatalogHome.Queries.GetCatalogHome;
+using Market.Application.Modules.Catalog.Menu.Queries.GetMenu;
 using Market.Shared.Dtos;
 using System.Net;
 using System.Net.Http.Json;
@@ -31,6 +32,63 @@ public class CatalogIntegrationTests
         Assert.NotEmpty(home.Promotions);
         Assert.Equal(home.Promotions.OrderBy(p => p.SortOrder).Select(p => p.Id), home.Promotions.Select(p => p.Id));
         Assert.True(home.Stats.TotalProducts >= home.NewestProducts.Count);
+    }
+
+    [Fact]
+    public async Task Get_Menu_Anonymous_ReturnsProductsWithMatchingCategories()
+    {
+        using var client = _factory.CreateClient();
+
+        using var response = await client.GetAsync("/Catalog/menu");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var menu = await response.Content.ReadFromJsonAsync<GetMenuQueryDto>();
+
+        Assert.NotNull(menu);
+        Assert.NotEmpty(menu.Categories);
+        Assert.NotEmpty(menu.Products);
+
+        var categoryIds = menu.Categories.Select(category => category.Id).ToHashSet();
+        Assert.All(menu.Products, product => Assert.Contains(product.CategoryId, categoryIds));
+    }
+
+    [Fact]
+    public async Task Get_Menu_Anonymous_ExcludesInactiveProductsAndCategories()
+    {
+        using var admin = await _factory.GetAuthenticatedClientAsync();
+        using var guest = _factory.CreateClient();
+
+        var initialMenu = await guest.GetFromJsonAsync<GetMenuQueryDto>("/Catalog/menu");
+        Assert.NotNull(initialMenu);
+        Assert.NotEmpty(initialMenu.Categories);
+        var activeCategoryId = initialMenu.Categories.First().Id;
+        var suffix = Guid.NewGuid().ToString("N");
+        var categoryName = $"Inactive category {suffix}";
+        var productName = $"Inactive product {suffix}";
+
+        using var categoryResponse = await admin.PostAsJsonAsync("/ProductCategories", new
+        {
+            Name = categoryName,
+            IsEnabled = false
+        });
+        categoryResponse.EnsureSuccessStatusCode();
+
+        using var productResponse = await admin.PostAsJsonAsync("/Products", new
+        {
+            Name = productName,
+            Price = 3.50m,
+            StockQuantity = 5,
+            CategoryId = activeCategoryId,
+            IsEnabled = false
+        });
+        productResponse.EnsureSuccessStatusCode();
+
+        var menu = await guest.GetFromJsonAsync<GetMenuQueryDto>("/Catalog/menu");
+
+        Assert.NotNull(menu);
+        Assert.DoesNotContain(menu.Categories, category => category.Name == categoryName);
+        Assert.DoesNotContain(menu.Products, product => product.Name == productName);
     }
 
     [Fact]

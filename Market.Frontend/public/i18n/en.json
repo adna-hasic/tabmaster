@@ -1,4 +1,20 @@
 {
+  "MENU": {
+    "EYEBROW": "TIME FOR A BREAK",
+    "TITLE": "Welcome!",
+    "WELCOME": "Welcome! Find your favourite coffee, a refreshing drink, or something sweet.",
+    "TABLE": "Table {{ number }}",
+    "TABLE_HINT": "Scan the QR code at your table to connect.",
+    "LOADING": "Loading the menu…",
+    "LOAD_ERROR": "The menu could not be loaded.",
+    "SEARCH_LABEL": "Search the menu",
+    "SEARCH_PLACEHOLDER": "Search the menu…",
+    "CLEAR_SEARCH": "Clear search",
+    "CATEGORIES_LABEL": "Menu categories",
+    "ALL_CATEGORIES": "All",
+    "EMPTY": "There are currently no products on the menu.",
+    "NO_RESULTS": "No products match the selected filters."
+  },
   "APP": {
     "TITLE": "Welcome to our app",
     "DESCRIPTION": "This is an example of localization."

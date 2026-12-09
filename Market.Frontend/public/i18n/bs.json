@@ -1,4 +1,20 @@
 {
+  "MENU": {
+    "EYEBROW": "VRIJEME ZA PAUZU",
+    "TITLE": "Dobro došli!",
+    "WELCOME": "Vaš trenutak za uživanje počinje ovdje.",
+    "TABLE": "Sto {{ number }}",
+    "TABLE_HINT": "Za povezivanje sa stolom skenirajte QR kod na stolu.",
+    "LOADING": "Učitavanje menija…",
+    "LOAD_ERROR": "Došlo je do greške prilikom učitavanja menija.",
+    "SEARCH_LABEL": "Pretraži meni",
+    "SEARCH_PLACEHOLDER": "Pretraži meni…",
+    "CLEAR_SEARCH": "Obriši pretragu",
+    "CATEGORIES_LABEL": "Kategorije menija",
+    "ALL_CATEGORIES": "Sve",
+    "EMPTY": "U meniju trenutno nema proizvoda.",
+    "NO_RESULTS": "Nema proizvoda koji odgovaraju odabranim filterima."
+  },
   "APP": {
     "TITLE": "Dobrodošli u našu aplikaciju",
     "DESCRIPTION": "Ovo je primjer lokalizacije."
