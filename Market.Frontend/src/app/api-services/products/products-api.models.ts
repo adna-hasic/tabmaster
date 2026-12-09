@@ -40,6 +40,7 @@ export interface ListProductsQueryDto {
  */
 export interface GetProductByIdQueryDto {
   id: number;
+  isAvailable: boolean;
   name: string;
   description?: string | null;
   price: number;

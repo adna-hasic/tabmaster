@@ -34,6 +34,8 @@ namespace Market.Application.Modules.Catalog.Menu.Queries.GetMenu
                     Name = product.Name,
                     Description = product.Description,
                     Price = product.Price,
+                    IsAvailable = product.IsAvailable,
+                    StockQuantity = product.StockQuantity,
                     CategoryId = product.CategoryId,
                     ImageUrl = product.ImageUrl
                 })

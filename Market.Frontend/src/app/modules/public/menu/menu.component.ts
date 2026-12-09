@@ -1,9 +1,12 @@
 import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CatalogApiService } from '../../../api-services/catalog/catalog-api.service';
-import { GetMenuQueryDto } from '../../../api-services/catalog/catalog-api.model';
+import { GetMenuProductDto, GetMenuQueryDto } from '../../../api-services/catalog/catalog-api.model';
 import { TableSessionService } from '../../../core/services/table-session/table-session-service';
 import { orderMenu } from './menu-order';
+import { TranslateService } from '@ngx-translate/core';
+import { CartService } from '../../../core/services/cart/cart.service';
+import { ToasterService } from '../../../core/services/toaster.service';
 
 @Component({
   selector: 'app-menu',
@@ -16,6 +19,10 @@ export class MenuComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   private readonly failedImages = signal<ReadonlySet<number>>(new Set());
+
+  protected readonly cart = inject(CartService);
+  private readonly toaster = inject(ToasterService);
+  private readonly translate = inject(TranslateService);
 
   readonly table = inject(TableSessionService).table;
   readonly menu = signal<GetMenuQueryDto | null>(null);
@@ -34,6 +41,21 @@ export class MenuComponent implements OnInit {
       product.name.toLocaleLowerCase('bs-BA').includes(searchTerm)
     );
   });
+
+  addToCart(product: GetMenuProductDto): void {
+    if (!this.table()) return;
+
+    this.cart.add(product).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: added => {
+        if (added) {
+          this.toaster.success(this.translate.instant('CART.ADDED', { name: product.name }), 2000);
+        } else {
+          this.toaster.error(this.translate.instant('CART.ADD_UNAVAILABLE'));
+        }
+      },
+      error: () => this.toaster.error(this.translate.instant('CART.ADD_FAILED'))
+    });
+  }
 
   imageFailed(productId: number): boolean {
     return this.failedImages().has(productId);

@@ -8,6 +8,10 @@
       <span class="menu-table">
         {{ 'MENU.TABLE' | translate: { number: session.tableNumber } }}
       </span>
+      <a mat-stroked-button routerLink="/cart" [queryParams]="{ table: true }">
+        <mat-icon>shopping_cart</mat-icon>
+        {{ 'CART.TITLE' | translate }} ({{ cart.itemCount() }})
+      </a>
     }
   </div>
 </header>
@@ -97,6 +101,15 @@
                   <p class="menu-card__description">{{ product.description }}</p>
                 }
                 <p class="menu-card__price">{{ product.price | currency:'BAM':'KM':'1.2-2':'bs-BA' }}</p>
+                @if (!product.isAvailable) {
+                  <p class="menu-card__availability">{{ 'PRODUCT_CARD.UNAVAILABLE' | translate }}</p>
+                } @else if (product.stockQuantity <= 0) {
+                  <p class="menu-card__availability">{{ 'PRODUCT_CARD.OUT_OF_STOCK' | translate }}</p>
+                } @else if (table()) {
+                  <button mat-stroked-button type="button" (click)="addToCart(product)">
+                    {{ 'PRODUCT_CARD.ADD_TO_CART' | translate }}
+                  </button>
+                }
               </div>
             </li>
           }

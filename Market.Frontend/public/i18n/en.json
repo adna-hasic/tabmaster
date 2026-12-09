@@ -152,10 +152,13 @@
     "NO_RESULTS": "No products match your search."
   },
   "PRODUCT_CARD": {
+    "UNAVAILABLE": "Temporarily unavailable",
     "ADD_TO_CART": "Add to cart",
     "OUT_OF_STOCK": "Out of stock"
   },
   "CART": {
+    "ADD_UNAVAILABLE": "This product is currently unavailable to add to the cart.",
+    "ADD_FAILED": "Could not add the product to the cart. Try again.",
     "TITLE": "Cart",
     "ADDED": "\"{{name}}\" was added to the cart.",
     "EMPTY_TITLE": "Your cart is empty",
@@ -173,6 +176,9 @@
     "PRICE_NOTE": "Cart prices are for information only; the final amount (with discounts) is calculated when you order."
   },
   "CHECKOUT": {
+    "TABLE_LABEL": "Table number",
+    "UNAVAILABLE_ITEM": "{{name}} is temporarily unavailable. Go back to your cart and remove it before trying again.",
+    "UNAVAILABLE_ITEMS": "One or more products are temporarily unavailable. Review your cart before trying again.",
     "TITLE": "Checkout",
     "EMPTY_TEXT": "Add products to your cart before checking out.",
     "STEP_CART": "Cart",

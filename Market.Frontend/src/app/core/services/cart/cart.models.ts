@@ -16,6 +16,8 @@ export interface CartItem {
 /** Ono što je potrebno da se proizvod doda u korpu (odgovara DTO-ima proizvoda). */
 export interface CartProduct {
   id: number;
+  isAvailable: boolean;
+  stockQuantity: number;
   name: string;
   price: number;
   imageUrl?: string | null;

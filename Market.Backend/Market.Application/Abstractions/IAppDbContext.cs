@@ -1,4 +1,5 @@
 ﻿using Market.Domain.Entities.Finance;
+using Microsoft.EntityFrameworkCore.Storage;
 using Market.Domain.Entities.Sales;
 using Market.Domain.Entities.Cafe;
 
@@ -21,5 +22,6 @@ public interface IAppDbContext
     DbSet<CurrencyEntity> Currencies { get; }
     DbSet<ExchangeRateEntity> ExchangeRates { get; }
 
+    Task<IDbContextTransaction?> BeginOrderWriteTransactionAsync(CancellationToken ct);
     Task<int> SaveChangesAsync(CancellationToken ct);
 }

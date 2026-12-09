@@ -9,7 +9,7 @@
       <mat-icon class="empty-icon">remove_shopping_cart</mat-icon>
       <h2>{{ 'CART.EMPTY_TITLE' | translate }}</h2>
       <p>{{ 'CART.EMPTY_TEXT' | translate }}</p>
-      <a mat-flat-button routerLink="/search">
+      <a mat-flat-button [routerLink]="tableOrder() ? '/menu' : '/search'">
         <mat-icon>search</mat-icon>
         {{ 'CART.CONTINUE_SHOPPING' | translate }}
       </a>
@@ -50,11 +50,11 @@
           <p class="price-note">{{ 'CART.PRICE_NOTE' | translate }}</p>
         </mat-card-content>
         <mat-card-actions class="summary-actions">
-          <a mat-flat-button routerLink="/checkout">
+          <a mat-flat-button [routerLink]="tableOrder() ? '/table-checkout' : '/checkout'">
             <mat-icon>shopping_bag</mat-icon>
             {{ 'CART.CHECKOUT' | translate }}
           </a>
-          <a mat-button routerLink="/search">
+          <a mat-button [routerLink]="tableOrder() ? '/menu' : '/search'">
             <mat-icon>arrow_back</mat-icon>
             {{ 'CART.CONTINUE_SHOPPING' | translate }}
           </a>

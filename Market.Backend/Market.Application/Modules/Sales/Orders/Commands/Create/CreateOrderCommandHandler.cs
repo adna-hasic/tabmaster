@@ -10,6 +10,8 @@ public class CreateOrderCommandHandler(IAppDbContext ctx, IAppCurrentUser curren
     public async Task<int> Handle(CreateOrderCommand request, CancellationToken ct)
     {
         // Input format (items not empty, quantities, duplicates) is checked by CreateOrderCommandValidator.
+        await using var transaction = await ctx.BeginOrderWriteTransactionAsync(ct);
+
         var userId = currentUser.UserId;
         int? cafeTableId = null;
 
@@ -71,6 +73,9 @@ public class CreateOrderCommandHandler(IAppDbContext ctx, IAppCurrentUser curren
                     $"Proizvod {product.Name} je onemogućen i ne može se naručiti.");
             }
 
+            if (!product.IsAvailable)
+                throw new OrderProductUnavailableException(product.Id, product.Name);
+
             // Stock is only checked, not reserved or decremented.
             // Reservation/decrement is intentionally left for your own business flow (e.g. on Confirmed or Paid).
             if (item.Quantity > product.StockQuantity)
@@ -101,6 +106,8 @@ public class CreateOrderCommandHandler(IAppDbContext ctx, IAppCurrentUser curren
         #endregion
 
         await ctx.SaveChangesAsync(ct);
+        if (transaction is not null)
+            await transaction.CommitAsync(ct);
 
         return order.Id;
     }

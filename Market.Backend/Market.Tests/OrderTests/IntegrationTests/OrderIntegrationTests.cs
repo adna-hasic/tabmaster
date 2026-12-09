@@ -3,6 +3,7 @@ using Market.Application.Modules.Catalog.ProductCategories.Queries.List;
 using Market.Application.Modules.Cafe.Tables.Queries.GetTableByToken;
 using Market.Application.Modules.Sales.Orders.Queries.GetById;
 using Market.Domain.Entities.Cafe;
+using Market.Shared.Dtos;
 using Microsoft.Extensions.DependencyInjection;
 using System.Net;
 using System.Net.Http.Json;
@@ -104,6 +105,73 @@ public class OrderIntegrationTests
 
         // Assert
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task CreateOrder_ProductBecomesUnavailable_RejectsEntireOrder(bool isGuest)
+    {
+        using var admin = await _factory.GetAuthenticatedClientAsync();
+        using var guest = _factory.CreateClient();
+        var availableId = await CreateProductAsync(admin, price: 10m);
+        var unavailableId = await CreateProductAsync(admin, price: 15m);
+        await using var scope = _factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
+        var orderCount = await db.Orders.CountAsync();
+        var itemCount = await db.OrderItems.CountAsync();
+        using var request = new HttpRequestMessage(HttpMethod.Post, isGuest ? "/api/table-session/orders" : "/Orders")
+        {
+            Content = JsonContent.Create(new
+            {
+                Items = new[]
+                {
+                    new { ProductId = availableId, Quantity = 1m },
+                    new { ProductId = unavailableId, Quantity = 1m }
+                }
+            })
+        };
+
+        if (isGuest)
+        {
+            var table = await CreateCafeTableAsync(92003);
+            request.Headers.Add("X-Table-Token", table.TableToken);
+        }
+
+        using var availability = await admin.PutAsJsonAsync($"/Products/{unavailableId}/availability",
+            new { IsAvailable = false });
+        availability.EnsureSuccessStatusCode();
+
+        using var response = await (isGuest ? guest : admin).SendAsync(request);
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        var error = await response.Content.ReadFromJsonAsync<ErrorDto>();
+        Assert.Equal("order.product.unavailable", error!.Code);
+        Assert.Equal(unavailableId, error.ProductId);
+        Assert.Equal(orderCount, await db.Orders.CountAsync());
+        Assert.Equal(itemCount, await db.OrderItems.CountAsync());
+    }
+
+    [Fact]
+    public async Task Put_Order_ProductBecomesUnavailable_KeepsDraftUnchanged()
+    {
+        using var admin = await _factory.GetAuthenticatedClientAsync();
+        var productId = await CreateProductAsync(admin, price: 10m);
+        var (orderId, itemId) = await CreateOrderAsync(admin, productId);
+        using var availability = await admin.PutAsJsonAsync($"/Products/{productId}/availability",
+            new { IsAvailable = false });
+        availability.EnsureSuccessStatusCode();
+
+        using var response = await admin.PutAsJsonAsync($"/Orders/{orderId}", new
+        {
+            Items = new[] { new { Id = itemId, ProductId = productId, Quantity = 3m } }
+        });
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        var error = await response.Content.ReadFromJsonAsync<ErrorDto>();
+        Assert.Equal("order.product.unavailable", error!.Code);
+        var order = await admin.GetFromJsonAsync<GetOrderByIdQueryDto>($"/Orders/{orderId}");
+        Assert.Equal(2m, Assert.Single(order!.Items).Quantity);
     }
 
     [Fact]

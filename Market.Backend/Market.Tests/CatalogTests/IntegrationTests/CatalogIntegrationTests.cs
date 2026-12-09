@@ -1,6 +1,7 @@
 using Market.Application.Modules.Catalog.CatalogHome.Queries.GetCatalogHome;
 using Market.Application.Modules.Catalog.Menu.Queries.GetMenu;
 using Market.Shared.Dtos;
+using Market.Application.Modules.Catalog.Products.Queries.GetById;
 using System.Net;
 using System.Net.Http.Json;
 
@@ -51,6 +52,41 @@ public class CatalogIntegrationTests
 
         var categoryIds = menu.Categories.Select(category => category.Id).ToHashSet();
         Assert.All(menu.Products, product => Assert.Contains(product.CategoryId, categoryIds));
+    }
+
+    [Fact]
+    public async Task Get_PublicCatalog_TemporarilyUnavailableProductRemainsVisible()
+    {
+        using var admin = await _factory.GetAuthenticatedClientAsync();
+        using var guest = _factory.CreateClient();
+        var home = await guest.GetFromJsonAsync<GetCatalogHomeQueryDto>("/Catalog/home?categoryLimit=1");
+        using var created = await admin.PostAsJsonAsync("/Products", new
+        {
+            Name = $"Catalog availability {Guid.NewGuid():N}",
+            Price = 3.50m,
+            StockQuantity = 5,
+            CategoryId = Assert.Single(home!.Categories).Id,
+            IsEnabled = true
+        });
+        created.EnsureSuccessStatusCode();
+        var body = await created.Content.ReadFromJsonAsync<Dictionary<string, int>>();
+        var productId = body!["id"];
+        using var availability = await admin.PutAsJsonAsync($"/Products/{productId}/availability",
+            new { IsAvailable = false });
+        availability.EnsureSuccessStatusCode();
+
+        var menu = await guest.GetFromJsonAsync<GetMenuQueryDto>("/Catalog/menu");
+        home = await guest.GetFromJsonAsync<GetCatalogHomeQueryDto>("/Catalog/home?productLimit=1");
+        var product = await guest.GetFromJsonAsync<GetProductByIdQueryDto>($"/Products/{productId}");
+
+        var menuProduct = Assert.Single(menu!.Products, p => p.Id == productId);
+        Assert.False(menuProduct.IsAvailable);
+        Assert.Equal(5, menuProduct.StockQuantity);
+        var homeProduct = Assert.Single(home!.NewestProducts);
+        Assert.Equal(productId, homeProduct.Id);
+        Assert.False(homeProduct.IsAvailable);
+        Assert.Equal(5, homeProduct.StockQuantity);
+        Assert.False(product!.IsAvailable);
     }
 
     [Fact]

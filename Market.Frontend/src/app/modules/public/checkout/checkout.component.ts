@@ -1,7 +1,8 @@
 import { Component, DestroyRef, inject, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
+import { TableSessionService } from '../../../core/services/table-session/table-session-service';
 import { TranslateService } from '@ngx-translate/core';
 import { AuthApiService } from '../../../api-services/auth/auth-api.service';
 import { GetMeQueryDto } from '../../../api-services/auth/auth-api.model';
@@ -51,6 +52,9 @@ export class CheckoutComponent extends BaseComponent implements OnInit {
   private toaster = inject(ToasterService);
   private translate = inject(TranslateService);
 
+  protected readonly tableOrder = inject(ActivatedRoute).snapshot.data['tableOrder'] === true;
+  protected readonly table = inject(TableSessionService).table;
+
   readonly noteMaxLength = 500;
 
   readonly detailsForm = new FormGroup<CheckoutDetailsForm>({
@@ -72,6 +76,11 @@ export class CheckoutComponent extends BaseComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    if (this.tableOrder) {
+      if (!this.table()) void this.router.navigate(['/menu'], { replaceUrl: true });
+      return;
+    }
+
     this.authApi
       .getMe()
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -91,6 +100,12 @@ export class CheckoutComponent extends BaseComponent implements OnInit {
       return;
     }
 
+    const table = this.tableOrder ? this.table() : null;
+    if (this.tableOrder && !table) {
+      void this.router.navigate(['/menu'], { replaceUrl: true });
+      return;
+    }
+
     this.startLoading();
 
     const payload: CreateOrderCommand = {
@@ -104,15 +119,27 @@ export class CheckoutComponent extends BaseComponent implements OnInit {
 
     // Namjerno bez takeUntilDestroyed: i ako korisnik ode sa stranice, narudžba je na serveru
     // kreirana, pa korpu treba isprazniti.
-    this.ordersApi.create(payload).subscribe({
+    const request = table
+      ? this.ordersApi.createForTable(table.token, payload)
+      : this.ordersApi.create(payload);
+
+    request.subscribe({
       next: ({ id }) => {
         // isLoading ostaje true do odlaska na detalje (inače bi se na trenutak vidjela prazna korpa)
         this.cart.clear();
         this.toaster.success(this.translate.instant('CHECKOUT.SUCCESS'));
-        this.router.navigate(['/client/orders', id]);
+        void this.router.navigate(table ? ['/menu'] : ['/client/orders', id]);
       },
       error: (err) => {
         // greška polja "note" ide ispod polja; ostalo (npr. nema dovoljno zaliha) u banner
+        if (err.error?.code === 'order.product.unavailable') {
+          const item = this.cart.items().find(item => item.productId === err.error.productId);
+          this.stopLoading(item
+            ? this.translate.instant('CHECKOUT.UNAVAILABLE_ITEM', { name: item.name })
+            : this.translate.instant('CHECKOUT.UNAVAILABLE_ITEMS'));
+          return;
+        }
+
         this.stopLoading(applyServerErrors(this.detailsForm, err));
       }
     });

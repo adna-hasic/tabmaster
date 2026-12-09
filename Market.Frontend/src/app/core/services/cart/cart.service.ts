@@ -1,5 +1,7 @@
-import { computed, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { CART_MAX_QUANTITY, CartItem, CartProduct } from './cart.models';
+import { catchError, map, Observable, of, throwError } from 'rxjs';
+import { ProductsApiService } from '../../../api-services/products/products-api.service';
 
 /**
  * Korpa kupca: stanje u signalu, kopija u localStorage (ostaje nakon refresha).
@@ -11,6 +13,7 @@ import { CART_MAX_QUANTITY, CartItem, CartProduct } from './cart.models';
 @Injectable({ providedIn: 'root' })
 export class CartService {
   private readonly STORAGE_KEY = 'market_cart_v1';
+  private readonly productsApi = inject(ProductsApiService);
 
   private readonly _items = signal<CartItem[]>(this.readStorage());
 
@@ -33,7 +36,21 @@ export class CartService {
   readonly isEmpty = computed(() => this._items().length === 0);
 
   /** Dodaje proizvod; ako je već u korpi, povećava količinu. */
-  add(product: CartProduct, quantity = 1): void {
+  add(product: CartProduct, quantity = 1): Observable<boolean> {
+    if (!product.isAvailable || product.stockQuantity <= 0) return of(false);
+
+    // Catalog pages can stay open while staff change availability.
+    return this.productsApi.getById(product.id).pipe(
+      map(current => {
+        if (!current.isAvailable || current.stockQuantity <= 0) return false;
+        this.addAvailableProduct(current, quantity);
+        return true;
+      }),
+      catchError(error => error.status === 404 ? of(false) : throwError(() => error))
+    );
+  }
+
+  private addAvailableProduct(product: CartProduct, quantity: number): void {
     const existing = this._items().find((i) => i.productId === product.id);
 
     if (existing) {

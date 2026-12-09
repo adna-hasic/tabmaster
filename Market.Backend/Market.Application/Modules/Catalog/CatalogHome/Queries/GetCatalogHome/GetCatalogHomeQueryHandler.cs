@@ -17,7 +17,7 @@ public sealed class GetCatalogHomeQueryHandler(IAppDbContext ctx, TimeProvider t
             .AsNoTracking()
             .Where(c => c.IsEnabled);
 
-        // Only products that can be ordered: enabled products in enabled categories.
+        // Public catalog visibility depends on the product and category being enabled.
         var visibleProducts = ctx.Products
             .AsNoTracking()
             .Where(p => p.IsEnabled && p.Category!.IsEnabled);
@@ -43,6 +43,8 @@ public sealed class GetCatalogHomeQueryHandler(IAppDbContext ctx, TimeProvider t
                 Name = p.Name,
                 Description = p.Description,
                 Price = p.Price,
+                IsAvailable = p.IsAvailable,
+                StockQuantity = p.StockQuantity,
                 CategoryId = p.CategoryId,
                 CategoryName = p.Category!.Name,
                 ImageUrl = p.ImageUrl

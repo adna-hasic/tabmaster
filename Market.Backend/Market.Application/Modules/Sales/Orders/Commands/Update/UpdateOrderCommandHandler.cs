@@ -9,6 +9,8 @@ public class UpdateOrderCommandHandler(IAppDbContext ctx, IAppCurrentUser curren
     {
         // Input format (items not empty, quantities, duplicates) is checked by UpdateOrderCommandValidator.
 
+        await using var transaction = await ctx.BeginOrderWriteTransactionAsync(ct);
+
         #region Querying existing order and set basic properties
         var q = ctx.Orders
             .Where(x => x.Id == request.Id);
@@ -85,6 +87,9 @@ public class UpdateOrderCommandHandler(IAppDbContext ctx, IAppCurrentUser curren
                     $"Proizvod {product.Name} je onemogućen i ne može se naručiti.");
             }
 
+            if (!product.IsAvailable)
+                throw new OrderProductUnavailableException(product.Id, product.Name);
+
             // Stock is only checked, not reserved or decremented.
             // Reservation/decrement is intentionally left for your own business flow (e.g. on Confirmed or Paid).
             if (item.Quantity > product.StockQuantity)
@@ -150,6 +155,8 @@ public class UpdateOrderCommandHandler(IAppDbContext ctx, IAppCurrentUser curren
         #endregion
 
         await ctx.SaveChangesAsync(ct);
+        if (transaction is not null)
+            await transaction.CommitAsync(ct);
 
         return order.Id;
     }

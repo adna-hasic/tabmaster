@@ -152,10 +152,13 @@
     "NO_RESULTS": "Nema proizvoda koji odgovaraju pretrazi."
   },
   "PRODUCT_CARD": {
+    "UNAVAILABLE": "Trenutno nedostupno",
     "ADD_TO_CART": "Dodaj u korpu",
     "OUT_OF_STOCK": "Nema na stanju"
   },
   "CART": {
+    "ADD_UNAVAILABLE": "Proizvod trenutno nije dostupan za dodavanje u korpu.",
+    "ADD_FAILED": "Dodavanje u korpu nije uspjelo. Poku\u0161aj ponovo.",
     "TITLE": "Korpa",
     "ADDED": "\"{{name}}\" je dodan u korpu.",
     "EMPTY_TITLE": "Korpa je prazna",
@@ -173,6 +176,9 @@
     "PRICE_NOTE": "Cijene u korpi su informativne; konačan iznos (sa popustima) računa se pri narudžbi."
   },
   "CHECKOUT": {
+    "TABLE_LABEL": "Broj stola",
+    "UNAVAILABLE_ITEM": "Proizvod {{name}} trenutno nije dostupan. Vrati se na korpu i ukloni ga prije ponovnog slanja.",
+    "UNAVAILABLE_ITEMS": "Jedan ili vi\u0161e proizvoda trenutno nije dostupno. Provjeri korpu prije ponovnog slanja.",
     "TITLE": "Narudžba",
     "EMPTY_TEXT": "Dodajte proizvode u korpu prije narudžbe.",
     "STEP_CART": "Korpa",

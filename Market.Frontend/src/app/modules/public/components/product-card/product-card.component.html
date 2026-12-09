@@ -18,7 +18,9 @@
   </mat-card-content>
 
   <mat-card-actions class="product-actions">
-    @if (outOfStock) {
+    @if (!product.isAvailable) {
+      <span class="out-of-stock">{{ 'PRODUCT_CARD.UNAVAILABLE' | translate }}</span>
+    } @else if (outOfStock) {
       <span class="out-of-stock">{{ 'PRODUCT_CARD.OUT_OF_STOCK' | translate }}</span>
     } @else {
       <button mat-flat-button type="button" (click)="addToCart()">
