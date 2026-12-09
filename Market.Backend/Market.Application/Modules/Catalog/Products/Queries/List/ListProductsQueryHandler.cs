@@ -8,7 +8,7 @@ public sealed class ListProductsQueryHandler(IAppDbContext ctx, IAppCurrentUser 
     {
         var q = ctx.Products.AsNoTracking();
 
-        // Visitors and customers see only what can be ordered: enabled products in enabled categories.
+        // Public catalog visibility depends on the product and category being enabled.
         // The administrator sees everything (the admin product list also shows disabled products).
         if (!currentUser.IsAdmin)
         {
@@ -34,6 +34,7 @@ public sealed class ListProductsQueryHandler(IAppDbContext ctx, IAppCurrentUser 
                 Id = x.Id,
                 Name = x.Name,
                 IsEnabled = x.IsEnabled,
+                IsAvailable = x.IsAvailable,
                 Description = x.Description,
                 Price = x.Price,
                 StockQuantity = x.StockQuantity,

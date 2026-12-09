@@ -6,6 +6,7 @@ using Market.Application.Modules.Catalog.Products.Commands.Delete;
 using Market.Application.Modules.Catalog.Products.Commands.Image.Delete;
 using Market.Application.Modules.Catalog.Products.Commands.Image.Upload;
 using Market.Application.Modules.Catalog.Products.Commands.Update;
+using Market.Application.Modules.Catalog.Products.Commands.Availability;
 using Market.Shared.Constants;
 
 namespace Market.API.Controllers;
@@ -31,6 +32,16 @@ public class ProductsController(ISender sender) : ControllerBase
         command.Id = id;
         await sender.Send(command, ct);
         // no return -> 204 No Content
+    }
+
+    [HttpPut("{id:int}/availability")]
+    [Authorize(Policy = PolicyNames.ManageProductAvailability)]
+    public async Task<IActionResult> ChangeAvailability(
+        int id, [FromBody] ChangeProductAvailabilityCommand command, CancellationToken ct)
+    {
+        command.Id = id;
+        await sender.Send(command, ct);
+        return NoContent();
     }
 
     [HttpDelete("{id:int}")]

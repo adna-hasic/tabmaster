@@ -65,6 +65,12 @@ export class OrdersApiService {
     return this.http.post<CreatedResponse>(this.baseUrl, payload);
   }
 
+  createForTable(token: string, payload: CreateOrderCommand): Observable<CreatedResponse> {
+    return this.http.post<CreatedResponse>(`${environment.apiUrl}/api/table-session/orders`, payload, {
+      headers: { 'X-Table-Token': token }
+    });
+  }
+
   /**
    * PUT /Orders/{id}
    * Update an existing order.

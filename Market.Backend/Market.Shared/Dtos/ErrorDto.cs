@@ -25,6 +25,9 @@ public sealed class ErrorDto
     /// </summary>
     public string? Details { get; set; }
 
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? ProductId { get; set; }
+
     /// <summary>
     /// Field-level validation errors (only for <c>Code = "validation.error"</c>). (optional)
     /// Field names are camelCase paths, e.g. <c>"items[0].quantity"</c>, so the client can map them to form controls.

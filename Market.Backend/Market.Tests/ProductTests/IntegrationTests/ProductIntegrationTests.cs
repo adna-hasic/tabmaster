@@ -46,6 +46,44 @@ public class ProductIntegrationTests
     }
 
     [Fact]
+    public async Task Put_ProductAvailability_EmployeeCanChangeAvailabilityAndProductRemainsVisible()
+    {
+        using var admin = await _factory.GetAuthenticatedClientAsync();
+        using var employee = await _factory.GetAuthenticatedClientAsync(
+            CustomWebApplicationFactory<Program>.EmployeeEmail,
+            CustomWebApplicationFactory<Program>.EmployeePassword);
+        using var customer = await _factory.GetAuthenticatedClientAsync(
+            "nina.bijedic@email.com", "Customer123!");
+        using var anonymous = _factory.CreateClient();
+        var name = $"Availability {Guid.NewGuid():N}";
+        var id = await CreateProductAsync(admin, name, isEnabled: true);
+        var url = $"/Products/{id}/availability";
+
+        Assert.Equal(HttpStatusCode.Unauthorized,
+            (await anonymous.PutAsJsonAsync(url, new { IsAvailable = false })).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden,
+            (await customer.PutAsJsonAsync(url, new { IsAvailable = false })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest,
+            (await employee.PutAsJsonAsync(url, new { })).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent,
+            (await employee.PutAsJsonAsync(url, new { IsAvailable = false })).StatusCode);
+
+        var listing = await anonymous.GetFromJsonAsync<PageResult<ListProductsQueryDto>>(
+            $"/Products?search={name}");
+        var product = Assert.Single(listing!.Items);
+        Assert.Equal(id, product.Id);
+        Assert.True(product.IsEnabled);
+        Assert.False(product.IsAvailable);
+
+        Assert.Equal(HttpStatusCode.NoContent,
+            (await admin.PutAsJsonAsync(url, new { IsAvailable = true })).StatusCode);
+
+        listing = await anonymous.GetFromJsonAsync<PageResult<ListProductsQueryDto>>(
+            $"/Products?search={name}");
+        Assert.True(Assert.Single(listing!.Items).IsAvailable);
+    }
+
+    [Fact]
     public async Task Get_Products_DisabledProduct_IsListedOnlyForAdmin()
     {
         // Arrange

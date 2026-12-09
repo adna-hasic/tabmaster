@@ -70,7 +70,8 @@ public sealed class MarketExceptionHandler(
         MarketUnauthorizedException => StatusCodes.Status401Unauthorized,
         MarketForbiddenException => StatusCodes.Status403Forbidden,
         MarketNotFoundException => StatusCodes.Status404NotFound,
-        MarketConflictException or MarketBusinessRuleException => StatusCodes.Status409Conflict,
+        MarketConflictException or MarketBusinessRuleException or OrderProductUnavailableException
+            => StatusCodes.Status409Conflict,
         DbUpdateException => StatusCodes.Status409Conflict,
         _ => StatusCodes.Status500InternalServerError
     };
@@ -113,6 +114,11 @@ public sealed class MarketExceptionHandler(
                 message = ex.Message;
                 break;
 
+            case OrderProductUnavailableException:
+                code = OrderProductUnavailableException.ErrorCode;
+                message = ex.Message;
+                break;
+
             case MarketNotFoundException:
             case MarketConflictException:
             case MarketBusinessRuleException:
@@ -133,6 +139,7 @@ public sealed class MarketExceptionHandler(
             Message = message,
             TraceId = traceId,
             Details = isDev ? ex.ToString() : null, // stack trace only in Development environment
+            ProductId = (ex as OrderProductUnavailableException)?.ProductId,
             Errors = errors
         };
     }

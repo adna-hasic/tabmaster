@@ -30,6 +30,8 @@ export interface GetCatalogHomeQueryDtoCategory {
 
 export interface GetCatalogHomeQueryDtoProduct {
   id: number;
+  isAvailable: boolean;
+  stockQuantity: number;
   name: string;
   description: string | null;
   /** cijena u KM (bazna valuta) */
@@ -67,6 +69,8 @@ export interface GetMenuCategoryDto {
 
 export interface GetMenuProductDto {
   id: number;
+  isAvailable: boolean;
+  stockQuantity: number;
   name: string;
   description: string | null;
   price: number;

@@ -69,6 +69,10 @@ export class ProductsApiService {
     return this.http.put<void>(`${this.baseUrl}/${id}`, payload);
   }
 
+  changeAvailability(id: number, isAvailable: boolean): Observable<void> {
+    return this.http.put<void>(`${this.baseUrl}/${id}/availability`, { isAvailable });
+  }
+
   /**
    * DELETE /Products/{id}
    * Delete a product.

@@ -49,6 +49,12 @@
           <mat-icon>manage_accounts</mat-icon>
           <span>{{ 'PUBLIC.NAV.MY_PROFILE' | translate }}</span>
         </a>
+        @if (currentUser.isEmployee() && !currentUser.isAdmin()) {
+          <a mat-menu-item routerLink="/client/product-availability">
+            <mat-icon>inventory_2</mat-icon>
+            <span>{{ 'PRODUCTS.AVAILABILITY.TITLE' | translate }}</span>
+          </a>
+        }
         @if (currentUser.isAdmin()) {
           <a mat-menu-item routerLink="/admin">
             <mat-icon>admin_panel_settings</mat-icon>

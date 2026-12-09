@@ -23,6 +23,7 @@ public class GetProductByIdQueryHandler(IAppDbContext context, IAppCurrentUser c
                 IsEnabled = x.IsEnabled,
                 Description = x.Description,
                 Price = x.Price,
+                IsAvailable = x.IsAvailable,
                 StockQuantity = x.StockQuantity,
                 CategoryName = x.Category!.Name,
                 CategoryId = x.CategoryId,

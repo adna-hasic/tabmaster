@@ -48,6 +48,11 @@ const routes: Routes = [
         data: myAuthData({ requireAuth: true })
       },
       {
+        path: 'table-checkout',
+        component: CheckoutComponent,
+        data: { tableOrder: true }
+      },
+      {
         path: 'converter',
         component: ConverterComponent
       },

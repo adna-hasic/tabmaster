@@ -1,7 +1,6 @@
 import { NgModule } from '@angular/core';
 
 import { AdminRoutingModule } from './admin-routing-module';
-import { ProductsComponent } from './catalogs/products/products.component';
 import { ProductsAddComponent } from './catalogs/products/products-add/products-add.component';
 import { ProductsEditComponent } from './catalogs/products/products-edit/products-edit.component';
 import { AdminLayoutComponent } from './admin-layout/admin-layout.component';
@@ -27,7 +26,6 @@ import { TableQrCodeComponent } from './tables/table-qr-code/table-qr-code.compo
 
 @NgModule({
   declarations: [
-    ProductsComponent,
     ProductsAddComponent,
     ProductsEditComponent,
     AdminLayoutComponent,

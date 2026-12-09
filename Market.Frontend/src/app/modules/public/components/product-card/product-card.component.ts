@@ -1,4 +1,5 @@
-import { Component, inject, Input } from '@angular/core';
+import { Component, DestroyRef, inject, Input } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslateService } from '@ngx-translate/core';
 import { CartService } from '../../../../core/services/cart/cart.service';
 import { ToasterService } from '../../../../core/services/toaster.service';
@@ -14,8 +15,8 @@ export interface ProductCardItem {
   price: number;
   categoryName: string;
   imageUrl: string | null;
-  /** nepoznato (undefined) → dugme "Dodaj u korpu" je uvijek omogućeno */
-  stockQuantity?: number;
+  isAvailable: boolean;
+  stockQuantity: number;
 }
 
 /**
@@ -31,19 +32,26 @@ export interface ProductCardItem {
 export class ProductCardComponent {
   @Input({ required: true }) product!: ProductCardItem;
 
-  private cart = inject(CartService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly cart = inject(CartService);
   private toaster = inject(ToasterService);
   private translate = inject(TranslateService);
 
   get outOfStock(): boolean {
-    return this.product.stockQuantity !== undefined && this.product.stockQuantity <= 0;
+    return this.product.stockQuantity <= 0;
   }
 
   addToCart(): void {
-    this.cart.add(this.product);
-    this.toaster.success(
-      this.translate.instant('CART.ADDED', { name: this.product.name }),
-      2000
-    );
+    const product = this.product;
+    this.cart.add(product).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: added => {
+        if (added) {
+          this.toaster.success(this.translate.instant('CART.ADDED', { name: product.name }), 2000);
+        } else {
+          this.toaster.error(this.translate.instant('CART.ADD_UNAVAILABLE'));
+        }
+      },
+      error: () => this.toaster.error(this.translate.instant('CART.ADD_FAILED'))
+    });
   }
 }

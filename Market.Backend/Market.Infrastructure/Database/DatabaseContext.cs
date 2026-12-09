@@ -1,4 +1,6 @@
-﻿using Market.Application.Abstractions;
+﻿using System.Data;
+using Market.Application.Abstractions;
+using Microsoft.EntityFrameworkCore.Storage;
 using Market.Domain.Entities.Finance;
 using Market.Domain.Entities.Sales;
 using Market.Domain.Entities.Cafe;
@@ -20,6 +22,15 @@ public partial class DatabaseContext : DbContext, IAppDbContext
 
     public DbSet<CurrencyEntity> Currencies => Set<CurrencyEntity>();
     public DbSet<ExchangeRateEntity> ExchangeRates => Set<ExchangeRateEntity>();
+
+    // Hold product read locks until the order is saved so availability cannot change in between.
+    public async Task<IDbContextTransaction?> BeginOrderWriteTransactionAsync(CancellationToken ct)
+    {
+        if (!Database.IsRelational())
+            return null;
+
+        return await Database.BeginTransactionAsync(IsolationLevel.RepeatableRead, ct);
+    }
 
     private readonly TimeProvider _clock;
     public DatabaseContext(DbContextOptions<DatabaseContext> options, TimeProvider clock) : base(options)
