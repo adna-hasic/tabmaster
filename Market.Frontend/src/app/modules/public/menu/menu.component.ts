@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CatalogApiService } from '../../../api-services/catalog/catalog-api.service';
 import { GetMenuQueryDto } from '../../../api-services/catalog/catalog-api.model';
 import { TableSessionService } from '../../../core/services/table-session/table-session-service';
+import { orderMenu } from './menu-order';
 
 @Component({
   selector: 'app-menu',
@@ -51,7 +52,7 @@ export class MenuComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (menu) => {
-          this.menu.set(menu);
+          this.menu.set(orderMenu(menu));
           this.loading.set(false);
         },
         error: () => {
