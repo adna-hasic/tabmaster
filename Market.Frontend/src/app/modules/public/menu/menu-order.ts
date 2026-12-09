@@ -1,4 +1,4 @@
-import { GetMenuQueryDto } from '../../../api-services/catalog/catalog-api.model';
+import type { GetMenuQueryDto } from '../../../api-services/catalog/catalog-api.model';
 
 const menuOrder = [
   {
