@@ -1,4 +1,4 @@
-$primary-blue: #4a90e2;
+﻿$primary-blue: #4a90e2;
 $light-blue: #e8f4fd;
 $text-light: #666666;
 
@@ -16,9 +16,20 @@ $text-light: #666666;
   padding: 12px 0;
   border-bottom: 1px solid rgba(0, 0, 0, 0.08);
 
+  &.review {
+    grid-template-columns: 64px 1fr auto 120px;
+  }
+
   @media (max-width: 640px) {
-    grid-template-columns: 48px 1fr auto;
+    &, &.review {
+      grid-template-columns: 48px minmax(0, 1fr) auto;
+    }
     gap: 8px;
+
+    .quantity,
+    .review-quantity {
+      grid-column: 2 / -1;
+    }
 
     .line-total {
       grid-column: 2;
@@ -72,12 +83,21 @@ $text-light: #666666;
 }
 
 .quantity-input {
-  width: 56px;
+  width: 48px;
   padding: 6px;
   text-align: center;
   font: inherit;
   border: 1px solid rgba(0, 0, 0, 0.2);
   border-radius: 6px;
+}
+
+.item-note {
+  grid-column: 1 / -1;
+  overflow-wrap: anywhere;
+
+  span {
+    white-space: pre-wrap;
+  }
 }
 
 .line-total {

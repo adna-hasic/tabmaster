@@ -1,4 +1,4 @@
-{
+﻿{
   "MENU": {
     "EYEBROW": "VRIJEME ZA PAUZU",
     "TITLE": "Dobro došli!",
@@ -157,6 +157,7 @@
     "OUT_OF_STOCK": "Nema na stanju"
   },
   "CART": {
+    "ITEM_NOTE": "Napomena za stavku",
     "ADD_UNAVAILABLE": "Proizvod trenutno nije dostupan za dodavanje u korpu.",
     "ADD_FAILED": "Dodavanje u korpu nije uspjelo. Poku\u0161aj ponovo.",
     "TITLE": "Korpa",

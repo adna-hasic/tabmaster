@@ -1,4 +1,4 @@
-<div class="checkout-page">
+﻿<div class="checkout-page">
   <h1 class="page-title">
     <mat-icon>shopping_bag</mat-icon>
     {{ 'CHECKOUT.TITLE' | translate }}
@@ -102,6 +102,8 @@
                 <span>{{ errorMessage }}</span>
               </div>
             }
+
+            <app-cart-items [review]="true" />
 
             <dl class="summary">
               <dt>{{ 'CART.ITEMS_COUNT' | translate }}</dt>

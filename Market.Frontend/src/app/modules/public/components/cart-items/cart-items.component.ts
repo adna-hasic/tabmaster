@@ -1,6 +1,6 @@
-import { Component, inject } from '@angular/core';
+﻿import { Component, inject, input } from '@angular/core';
 import { CartService } from '../../../../core/services/cart/cart.service';
-import { CART_MAX_QUANTITY, CartItem } from '../../../../core/services/cart/cart.models';
+import { CART_ITEM_NOTE_MAX_LENGTH, CART_MAX_QUANTITY, CartItem } from '../../../../core/services/cart/cart.models';
 
 /**
  * Lista stavki korpe sa izmjenom količine i uklanjanjem.
@@ -15,7 +15,9 @@ import { CART_MAX_QUANTITY, CartItem } from '../../../../core/services/cart/cart
 })
 export class CartItemsComponent {
   protected cart = inject(CartService);
+  readonly review = input(false);
   protected readonly maxQuantity = CART_MAX_QUANTITY;
+  protected readonly noteMaxLength = CART_ITEM_NOTE_MAX_LENGTH;
 
   increment(item: CartItem): void {
     this.cart.setQuantity(item.productId, item.quantity + 1);

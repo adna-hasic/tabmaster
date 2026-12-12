@@ -1,5 +1,5 @@
-import { computed, inject, Injectable, signal } from '@angular/core';
-import { CART_MAX_QUANTITY, CartItem, CartProduct } from './cart.models';
+﻿import { computed, inject, Injectable, signal } from '@angular/core';
+import { CART_ITEM_NOTE_MAX_LENGTH, CART_MAX_QUANTITY, CartItem, CartProduct } from './cart.models';
 import { catchError, map, Observable, of, throwError } from 'rxjs';
 import { ProductsApiService } from '../../../api-services/products/products-api.service';
 
@@ -65,6 +65,7 @@ export class CartService {
         name: product.name,
         price: product.price,
         quantity: clampQuantity(quantity),
+        note: '',
         imageUrl: product.imageUrl ?? null
       }
     ]);
@@ -75,6 +76,14 @@ export class CartService {
     this.update(
       this._items().map((item) =>
         item.productId === productId ? { ...item, quantity: clampQuantity(quantity) } : item
+      )
+    );
+  }
+
+  setNote(productId: number, note: string): void {
+    this.update(
+      this._items().map((item) =>
+        item.productId === productId ? { ...item, note: note.slice(0, CART_ITEM_NOTE_MAX_LENGTH) } : item
       )
     );
   }
@@ -115,7 +124,12 @@ export class CartService {
             typeof i.price === 'number' &&
             Number.isInteger(i.quantity)
         )
-        .map((i) => ({ ...i, quantity: clampQuantity(i.quantity), imageUrl: i.imageUrl ?? null }));
+        .map((i) => ({
+          ...i,
+          quantity: clampQuantity(i.quantity),
+          imageUrl: i.imageUrl ?? null,
+          note: typeof i.note === 'string' ? i.note.slice(0, CART_ITEM_NOTE_MAX_LENGTH) : ''
+        }));
     } catch {
       return [];
     }
