@@ -1,8 +1,9 @@
-using Market.Application.Common;
+﻿using Market.Application.Common;
 using Market.Application.Modules.Catalog.ProductCategories.Queries.List;
 using Market.Application.Modules.Cafe.Tables.Queries.GetTableByToken;
 using Market.Application.Modules.Sales.Orders.Queries.GetById;
 using Market.Domain.Entities.Cafe;
+using Market.Domain.Entities.Sales;
 using Market.Shared.Dtos;
 using Microsoft.Extensions.DependencyInjection;
 using System.Net;
@@ -44,11 +45,11 @@ public class OrderIntegrationTests
     /// <summary>
     /// Creates a draft order with one item (2 × <paramref name="productId"/>) and returns the order and its item id.
     /// </summary>
-    private static async Task<(int OrderId, int ItemId)> CreateOrderAsync(HttpClient client, int productId)
+    private static async Task<(int OrderId, int ItemId)> CreateOrderAsync(HttpClient client, int productId, string? note = null)
     {
         var response = await client.PostAsJsonAsync("/Orders", new
         {
-            Items = new[] { new { ProductId = productId, Quantity = 2m } }
+            Items = new[] { new { ProductId = productId, Quantity = 2m, Note = note } }
         });
         response.EnsureSuccessStatusCode();
 
@@ -64,7 +65,7 @@ public class OrderIntegrationTests
         var admin = await _factory.GetAuthenticatedClientAsync();
         var firstProductId = await CreateProductAsync(admin, price: 10m);
         var secondProductId = await CreateProductAsync(admin, price: 25m);
-        var (orderId, itemId) = await CreateOrderAsync(admin, firstProductId);
+        var (orderId, itemId) = await CreateOrderAsync(admin, firstProductId, "No sugar");
 
         // Act: the same item (Id), another product
         var response = await admin.PutAsJsonAsync($"/Orders/{orderId}", new
@@ -78,6 +79,7 @@ public class OrderIntegrationTests
         var item = Assert.Single(order!.Items);
         Assert.Equal(itemId, item.Id);
         Assert.Equal(secondProductId, item.Product.ProductId);
+        Assert.Null(item.Note);
         Assert.Equal(25m, item.UnitPrice);
         Assert.Equal(50m, item.Subtotal);
         Assert.Equal(47.50m, item.Total);
@@ -175,6 +177,66 @@ public class OrderIntegrationTests
     }
 
     [Fact]
+    public async Task CreateOrder_ItemNotes_AreStoredOnTheirOwnLines()
+    {
+        using var admin = await _factory.GetAuthenticatedClientAsync();
+        var firstId = await CreateProductAsync(admin, price: 10m);
+        var secondId = await CreateProductAsync(admin, price: 20m);
+        var thirdId = await CreateProductAsync(admin, price: 30m);
+        var longestNote = new string('a', OrderItemEntity.NoteMaxLength);
+
+        using var response = await admin.PostAsJsonAsync("/Orders", new
+        {
+            Note = "Order note",
+            Items = new[]
+            {
+                new { ProductId = firstId, Quantity = 2, Note = "  No sugar\nExtra ice  " },
+                new { ProductId = secondId, Quantity = 1, Note = longestNote },
+                new { ProductId = thirdId, Quantity = 1, Note = "  \t" }
+            }
+        });
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+
+        var orderId = (await response.Content.ReadFromJsonAsync<Dictionary<string, int>>())!["id"];
+        var order = (await admin.GetFromJsonAsync<GetOrderByIdQueryDto>($"/Orders/{orderId}"))!;
+        Assert.Equal("Order note", order.Note);
+        Assert.Equal(66.50m, order.TotalAmount);
+        var byProduct = order.Items.ToDictionary(item => item.Product.ProductId);
+        Assert.Equal("No sugar\nExtra ice", byProduct[firstId].Note);
+        Assert.Equal(longestNote, byProduct[secondId].Note);
+        Assert.Null(byProduct[thirdId].Note);
+
+        using var update = await admin.PutAsJsonAsync($"/Orders/{orderId}", new
+        {
+            Note = order.Note,
+            Items = new[] { new { byProduct[firstId].Id, ProductId = firstId, Quantity = 3 } }
+        });
+        Assert.Equal(HttpStatusCode.NoContent, update.StatusCode);
+        var updated = (await admin.GetFromJsonAsync<GetOrderByIdQueryDto>($"/Orders/{orderId}"))!;
+        Assert.Equal("No sugar\nExtra ice", Assert.Single(updated.Items).Note);
+    }
+
+    [Fact]
+    public async Task CreateOrder_ItemNoteExceedsLimit_RejectsEntireOrder()
+    {
+        using var admin = await _factory.GetAuthenticatedClientAsync();
+        var productId = await CreateProductAsync(admin, price: 10m);
+
+        using var response = await admin.PostAsJsonAsync("/Orders", new
+        {
+            Items = new[]
+            {
+                new { ProductId = productId, Quantity = 1, Note = new string('a', OrderItemEntity.NoteMaxLength + 1) }
+            }
+        });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        await using var scope = _factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
+        Assert.False(await db.OrderItems.AnyAsync(x => x.ProductId == productId));
+    }
+
+    [Fact]
     public async Task GuestOrder_ValidToken_SavesOrderForTableWithoutUser()
     {
         var table = await CreateCafeTableAsync(92001);
@@ -186,7 +248,7 @@ public class OrderIntegrationTests
             $"/api/table-session?token={table.TableToken}");
         Assert.Equal(table.TableNumber, session!.TableNumber);
 
-        using var request = CreateGuestOrderRequest(table.TableToken, productId);
+        using var request = CreateGuestOrderRequest(table.TableToken, productId, "  Oat milk  ");
         using var response = await guest.SendAsync(request);
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
 
@@ -196,10 +258,13 @@ public class OrderIntegrationTests
         var order = await db.Orders.Include(x => x.Items).SingleAsync(x => x.Id == orderId);
         Assert.Equal(table.Id, order.CafeTableId);
         Assert.Null(order.MarketUserId);
-        Assert.Equal(productId, Assert.Single(order.Items).ProductId);
+        var item = Assert.Single(order.Items);
+        Assert.Equal(productId, item.ProductId);
+        Assert.Equal("Oat milk", item.Note);
 
         var orderDetails = await admin.GetFromJsonAsync<GetOrderByIdQueryDto>($"/Orders/{orderId}");
         Assert.Equal("Gost", orderDetails!.User.UserFirstname);
+        Assert.Equal("Oat milk", Assert.Single(orderDetails.Items).Note);
 
         using var guestDetails = await guest.GetAsync($"/Orders/{orderId}");
         Assert.Equal(HttpStatusCode.Unauthorized, guestDetails.StatusCode);
@@ -249,11 +314,11 @@ public class OrderIntegrationTests
         return table;
     }
 
-    private static HttpRequestMessage CreateGuestOrderRequest(string? token, int productId)
+    private static HttpRequestMessage CreateGuestOrderRequest(string? token, int productId, string? note = null)
     {
         var request = new HttpRequestMessage(HttpMethod.Post, "/api/table-session/orders")
         {
-            Content = JsonContent.Create(new { Items = new[] { new { ProductId = productId, Quantity = 1m } } })
+            Content = JsonContent.Create(new { Items = new[] { new { ProductId = productId, Quantity = 1m, Note = note } } })
         };
 
         if (token is not null)
