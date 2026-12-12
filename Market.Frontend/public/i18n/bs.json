@@ -157,7 +157,7 @@
     "OUT_OF_STOCK": "Nema na stanju"
   },
   "CART": {
-    "ITEM_NOTE": "Napomena za stavku",
+    "ITEM_NOTE": "Napomena za proizvod",
     "ADD_UNAVAILABLE": "Proizvod trenutno nije dostupan za dodavanje u korpu.",
     "ADD_FAILED": "Dodavanje u korpu nije uspjelo. Poku\u0161aj ponovo.",
     "TITLE": "Korpa",
@@ -183,12 +183,12 @@
     "TITLE": "Narudžba",
     "EMPTY_TEXT": "Dodajte proizvode u korpu prije narudžbe.",
     "STEP_CART": "Korpa",
-    "STEP_DETAILS": "Napomena",
+    "STEP_DETAILS": "Posebni zahtjevi",
     "STEP_SUBMIT": "Potvrda",
     "BACK_TO_CART": "Nazad na korpu",
     "NEXT": "Dalje",
     "BACK": "Nazad",
-    "NOTE_LABEL": "Napomena (opciono)",
+    "NOTE_LABEL": "Posebni zahtjevi (opciono)",
     "NOTE_PLACEHOLDER": "Npr. vrijeme dostave, sprat...",
     "CONFIRM_LABEL": "Provjerio/la sam narudžbu i želim je poslati.",
     "CONFIRM_REQUIRED": "Potvrdite narudžbu da biste nastavili.",
