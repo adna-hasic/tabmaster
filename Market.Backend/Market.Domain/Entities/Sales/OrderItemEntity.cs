@@ -8,6 +8,10 @@ namespace Market.Domain.Entities.Sales;
 /// </summary>
 public class OrderItemEntity : BaseEntity
 {
+    public const int NoteMaxLength = 500;
+
+    public string? Note { get; set; }
+
     /// <summary>
     /// ID of the parent order.
     /// </summary>

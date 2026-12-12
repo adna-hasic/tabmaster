@@ -1,4 +1,6 @@
-﻿namespace Market.Application.Modules.Sales.Orders.Commands.Create;
+﻿using Market.Domain.Entities.Sales;
+
+namespace Market.Application.Modules.Sales.Orders.Commands.Create;
 
 public sealed class CreateOrderCommandValidator : AbstractValidator<CreateOrderCommand>
 {
@@ -16,6 +18,10 @@ public sealed class CreateOrderCommandValidator : AbstractValidator<CreateOrderC
         {
             item.RuleFor(i => i.ProductId)
                 .GreaterThan(0).WithMessage("Proizvod je obavezan.");
+
+            item.RuleFor(i => i.Note)
+                .MaximumLength(OrderItemEntity.NoteMaxLength)
+                .WithMessage("Napomena za stavku može imati najviše {MaxLength} znakova.");
 
             item.RuleFor(i => i.Quantity)
                 .GreaterThan(0).WithMessage("Količina mora biti veća od 0.")

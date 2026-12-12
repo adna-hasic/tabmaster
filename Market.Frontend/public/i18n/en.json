@@ -1,4 +1,4 @@
-{
+﻿{
   "MENU": {
     "EYEBROW": "TIME FOR A BREAK",
     "TITLE": "Welcome!",
@@ -157,6 +157,7 @@
     "OUT_OF_STOCK": "Out of stock"
   },
   "CART": {
+    "ITEM_NOTE": "Product note",
     "ADD_UNAVAILABLE": "This product is currently unavailable to add to the cart.",
     "ADD_FAILED": "Could not add the product to the cart. Try again.",
     "TITLE": "Cart",
@@ -182,12 +183,12 @@
     "TITLE": "Checkout",
     "EMPTY_TEXT": "Add products to your cart before checking out.",
     "STEP_CART": "Cart",
-    "STEP_DETAILS": "Note",
+    "STEP_DETAILS": "Special requests",
     "STEP_SUBMIT": "Confirmation",
     "BACK_TO_CART": "Back to cart",
     "NEXT": "Next",
     "BACK": "Back",
-    "NOTE_LABEL": "Note (optional)",
+    "NOTE_LABEL": "Special requests (optional)",
     "NOTE_PLACEHOLDER": "E.g. delivery time, floor...",
     "CONFIRM_LABEL": "I have reviewed the order and want to place it.",
     "CONFIRM_REQUIRED": "Confirm the order to continue.",

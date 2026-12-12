@@ -1,8 +1,8 @@
-/**
+﻿/**
  * Stavka korpe (čuva se u localStorage).
  *
  * name/price/imageUrl su kopija u trenutku dodavanja – samo za prikaz. Narudžba šalje samo
- * productId i quantity, a cijenu (i popuste) računa server po trenutnoj cijeni proizvoda.
+ * productId, quantity i note, a cijenu (i popuste) računa server po trenutnoj cijeni proizvoda.
  */
 export interface CartItem {
   productId: number;
@@ -10,6 +10,7 @@ export interface CartItem {
   /** cijena u KM u trenutku dodavanja */
   price: number;
   quantity: number;
+  note: string;
   imageUrl: string | null;
 }
 
@@ -24,3 +25,4 @@ export interface CartProduct {
 }
 
 export const CART_MAX_QUANTITY = 999;
+export const CART_ITEM_NOTE_MAX_LENGTH = 500;

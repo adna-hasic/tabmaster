@@ -42,6 +42,7 @@ public sealed class GetOrderByIdQueryHandler(IAppDbContext ctx, IAppCurrentUser 
                         ProductCategoryName = i.Product!.Category!.Name
                     },
                     Quantity = i.Quantity,
+                    Note = i.Note,
                     UnitPrice = i.UnitPrice,
                     Subtotal = i.Subtotal,
                     DiscountAmount = i.DiscountAmount,

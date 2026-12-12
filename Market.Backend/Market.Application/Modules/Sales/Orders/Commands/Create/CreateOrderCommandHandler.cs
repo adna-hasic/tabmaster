@@ -93,6 +93,7 @@ public class CreateOrderCommandHandler(IAppDbContext ctx, IAppCurrentUser curren
                 Order = order,
                 ProductId = item.ProductId,
                 Quantity = item.Quantity,
+                Note = string.IsNullOrWhiteSpace(item.Note) ? null : item.Note.Trim(),
                 UnitPrice = product.Price,
                 Subtotal = subtotal,
                 DiscountPercent = discountPercent,

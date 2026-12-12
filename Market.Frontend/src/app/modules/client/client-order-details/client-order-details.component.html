@@ -1,4 +1,4 @@
-<div class="details-page">
+﻿<div class="details-page">
   <a mat-button routerLink="/client/orders" class="back-link">
     <mat-icon>arrow_back</mat-icon>
     {{ 'CLIENT.ORDER_DETAILS.BACK' | translate }}
@@ -70,6 +70,9 @@
               <tr>
                 <td>
                   <span class="product-name">{{ item.product.productName }}</span>
+                  @if (item.note) {
+                    <span class="product-note">{{ 'CART.ITEM_NOTE' | translate }}: {{ item.note }}</span>
+                  }
                   <span class="product-category">{{ item.product.productCategoryName }}</span>
                 </td>
                 <td class="text-right">{{ item.unitPrice | money }}</td>

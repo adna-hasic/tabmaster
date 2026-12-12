@@ -1,4 +1,4 @@
-import { PageResult } from '../../core/models/paging/page-result';
+﻿import { PageResult } from '../../core/models/paging/page-result';
 import { BasePagedQuery } from '../../core/models/paging/base-paged-query';
 
 // === ENUMS ===
@@ -88,6 +88,7 @@ export interface ListOrdersWithItemsQueryDtoItemProduct {
  */
 export interface ListOrdersWithItemsQueryDtoItem {
   id: number;
+  note: string | null;
   product: ListOrdersWithItemsQueryDtoItemProduct;
   quantity: number;
   unitPrice: number;
@@ -151,6 +152,7 @@ export interface GetByIdOrderQueryDtoItemProduct {
  */
 export interface GetByIdOrderQueryDtoItem {
   id: number;
+  note: string | null;
   product: GetByIdOrderQueryDtoItemProduct;
   quantity: number;
   unitPrice: number;
@@ -195,6 +197,7 @@ export type ListOrdersWithItemsResponse = PageResult<ListOrdersWithItemsQueryDto
 export interface CreateOrderCommandItem {
   productId: number;
   quantity: number;
+  note?: string | null;
 }
 
 /**

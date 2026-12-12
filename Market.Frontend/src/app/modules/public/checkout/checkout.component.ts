@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, OnInit } from '@angular/core';
+﻿import { Component, DestroyRef, inject, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -110,10 +110,10 @@ export class CheckoutComponent extends BaseComponent implements OnInit {
 
     const payload: CreateOrderCommand = {
       note: this.detailsForm.controls.note.value.trim() || null,
-      // šaljemo samo proizvod i količinu – cijene i popuste računa server
       items: this.cart.items().map((item) => ({
         productId: item.productId,
-        quantity: item.quantity
+        quantity: item.quantity,
+        note: item.note.trim() || null
       }))
     };
 
