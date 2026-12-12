@@ -1,4 +1,4 @@
-// Import order status styles
+﻿// Import order status styles
 @use '../../../shared/styles/order-status';
 
 // Main colors
@@ -349,6 +349,11 @@ $hover-bg: rgba(73, 118, 181, 0.04);
           }
 
           &.product-cell {
+            .product-note {
+              white-space: pre-wrap;
+              overflow-wrap: anywhere;
+            }
+
             .product-name {
               font-weight: 500;
               color: $text-primary;

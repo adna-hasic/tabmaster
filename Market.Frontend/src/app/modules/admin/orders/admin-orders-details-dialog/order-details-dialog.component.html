@@ -1,4 +1,4 @@
-<div class="dialog-container">
+﻿<div class="dialog-container">
   <!-- Header -->
   <div class="dialog-header">
     <div class="header-left">
@@ -105,6 +105,9 @@
           <tr *ngFor="let item of order.items">
             <td class="product-cell">
               <span class="product-name">{{ item.product.productName }}</span>
+              @if (item.note) {
+                <span class="product-note">{{ 'CART.ITEM_NOTE' | translate }}: {{ item.note }}</span>
+              }
             </td>
             <td class="text-right">{{ item.quantity }}</td>
             <td class="text-right">{{ item.unitPrice | currency:'BAM':'symbol':'1.2-2' }}</td>

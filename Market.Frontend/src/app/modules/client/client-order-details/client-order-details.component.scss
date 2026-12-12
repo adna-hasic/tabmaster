@@ -1,4 +1,4 @@
-@use '../client-page';
+﻿@use '../client-page';
 @use '../../shared/styles/order-status';
 
 .details-page {
@@ -75,6 +75,11 @@
     border-bottom: none;
     font-weight: 600;
   }
+}
+
+.product-note {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .product-name {
