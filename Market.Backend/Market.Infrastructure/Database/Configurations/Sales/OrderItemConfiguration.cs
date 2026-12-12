@@ -9,6 +9,8 @@ public class OrderItemConfiguration : IEntityTypeConfiguration<OrderItemEntity>
         builder
             .ToTable("OrderItems");
 
+        builder.Property(x => x.Note).HasMaxLength(OrderItemEntity.NoteMaxLength);
+
         builder
           .HasOne(x => x.Product)
           .WithMany() // ako nemamo navigaciju, onda stavimo samo WithMany()

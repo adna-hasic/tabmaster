@@ -28,6 +28,7 @@ public class ListOrdersWithItemsQueryDtoItem
     public required int Id { get; set; }
     public required ListOrdersWithItemsQueryDtoItemProduct Product { get; set; }
     public required decimal Quantity { get; set; }
+    public string? Note { get; set; }
     public required decimal UnitPrice { get; set; }
     public required decimal Subtotal { get; set; }
     public required decimal? DiscountAmount { get; set; }

@@ -50,6 +50,7 @@ public sealed class ListOrdersWithItemsQueryHandler(IAppDbContext ctx, IAppCurre
                         ProductCategoryName = i.Product!.Category!.Name
                     },
                     Quantity = i.Quantity,
+                    Note = i.Note,
                     UnitPrice = i.UnitPrice,
                     Subtotal = i.Subtotal,
                     DiscountAmount = i.DiscountAmount,

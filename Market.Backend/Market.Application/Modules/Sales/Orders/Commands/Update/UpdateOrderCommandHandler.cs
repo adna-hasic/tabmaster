@@ -141,6 +141,9 @@ public class UpdateOrderCommandHandler(IAppDbContext ctx, IAppCurrentUser curren
                 // The product of an existing item may be changed. The new product was checked above
                 // (exists, enabled, enough stock) like the product of a new item, and the price below
                 // is the current price of the new product.
+                if (orderItem.ProductId != item.ProductId)
+                    orderItem.Note = null;
+
                 orderItem.ProductId = item.ProductId;
                 orderItem.Quantity = item.Quantity;
                 orderItem.UnitPrice = product.Price;
