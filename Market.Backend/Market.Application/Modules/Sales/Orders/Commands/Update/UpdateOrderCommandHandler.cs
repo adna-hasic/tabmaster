@@ -30,7 +30,7 @@ public class UpdateOrderCommandHandler(IAppDbContext ctx, IAppCurrentUser curren
             throw new MarketBusinessRuleException("order.update.notDraft",
                 $"Narudžba {order.ReferenceNumber} se ne može mijenjati jer nije u statusu Draft.");
 
-        order.Note = request.Note;
+        order.Note = string.IsNullOrWhiteSpace(request.Note) ? null : request.Note.Trim();
         order.TotalAmount = 0m;
         #endregion
 
@@ -69,9 +69,6 @@ public class UpdateOrderCommandHandler(IAppDbContext ctx, IAppCurrentUser curren
 
         #region Querying existing or create order items and calculate totals
 
-        // za demo svrhe, svi proizvodi imaju 5% popusta
-        decimal discountPercent = 0.05m;
-
         foreach (var item in request.Items)
         {
             ProductEntity? product = productsMap.GetValueOrDefault(item.ProductId); //<--- bolja performansa O(n) jer koristi dictionary
@@ -99,8 +96,7 @@ public class UpdateOrderCommandHandler(IAppDbContext ctx, IAppCurrentUser curren
             }
 
             decimal subtotal = RoundMoney(product.Price * item.Quantity);
-            decimal discountAmount = RoundMoney(subtotal * discountPercent);
-            decimal total = RoundMoney(subtotal - discountAmount);
+            decimal total = subtotal;
             OrderItemEntity? orderItem = null;
 
             //jel insert
@@ -114,8 +110,8 @@ public class UpdateOrderCommandHandler(IAppDbContext ctx, IAppCurrentUser curren
                     Quantity = item.Quantity,
                     UnitPrice = product.Price,
                     Subtotal = subtotal,
-                    DiscountPercent = discountPercent,
-                    DiscountAmount = discountAmount,
+                    DiscountPercent = null,
+                    DiscountAmount = null,
                     Total = total
                 };
 
@@ -148,8 +144,8 @@ public class UpdateOrderCommandHandler(IAppDbContext ctx, IAppCurrentUser curren
                 orderItem.Quantity = item.Quantity;
                 orderItem.UnitPrice = product.Price;
                 orderItem.Subtotal = subtotal;
-                orderItem.DiscountPercent = discountPercent;
-                orderItem.DiscountAmount = discountAmount;
+                orderItem.DiscountPercent = null;
+                orderItem.DiscountAmount = null;
                 orderItem.Total = total;
             }
 

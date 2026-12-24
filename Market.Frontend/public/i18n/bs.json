@@ -174,9 +174,11 @@
     "ITEMS_COUNT": "Broj artikala",
     "TOTAL_QUANTITY": "Ukupna količina",
     "TOTAL": "Ukupno",
-    "PRICE_NOTE": "Cijene u korpi su informativne; konačan iznos (sa popustima) računa se pri narudžbi."
+    "PRICE_NOTE": "Konačan iznos računa se prema važećim cijenama proizvoda."
   },
   "CHECKOUT": {
+    "REFRESH_PRICES": "Osvježi cijene",
+    "CONFIRM_UPDATED_TOTAL": "Potvrđujem ažurirani iznos narudžbe.",
     "TABLE_LABEL": "Broj stola",
     "UNAVAILABLE_ITEM": "Proizvod {{name}} trenutno nije dostupan. Vrati se na korpu i ukloni ga prije ponovnog slanja.",
     "UNAVAILABLE_ITEMS": "Jedan ili vi\u0161e proizvoda trenutno nije dostupno. Provjeri korpu prije ponovnog slanja.",

@@ -103,6 +103,12 @@
               </div>
             }
 
+            @if (pricesOutdated) {
+              <button mat-stroked-button type="button" (click)="refreshPrices()" [disabled]="isLoading">
+                {{ "CHECKOUT.REFRESH_PRICES" | translate }}
+              </button>
+            }
+
             <app-cart-items [review]="true" />
 
             <dl class="summary">
@@ -151,6 +157,11 @@
               </p>
             }
             <p class="price-note">{{ 'CART.PRICE_NOTE' | translate }}</p>
+            @if (pricesRefreshed) {
+              <mat-checkbox [formControl]="detailsForm.controls.confirmed">
+                {{ "CHECKOUT.CONFIRM_UPDATED_TOTAL" | translate }}
+              </mat-checkbox>
+            }
 
             <div class="step-actions">
               <button mat-button type="button" matStepperPrevious [disabled]="isLoading">
@@ -161,7 +172,7 @@
                 mat-flat-button
                 type="button"
                 (click)="submit()"
-                [disabled]="isLoading || cart.isEmpty() || detailsForm.invalid"
+                [disabled]="isLoading || cart.isEmpty() || detailsForm.invalid || pricesOutdated"
               >
                 @if (isLoading) {
                   <mat-spinner diameter="18"></mat-spinner>

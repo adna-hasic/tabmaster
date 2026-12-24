@@ -1,6 +1,6 @@
 ﻿import { computed, inject, Injectable, signal } from '@angular/core';
 import { CART_ITEM_NOTE_MAX_LENGTH, CART_MAX_QUANTITY, CartItem, CartProduct } from './cart.models';
-import { catchError, map, Observable, of, throwError } from 'rxjs';
+import { catchError, forkJoin, map, Observable, of, throwError } from 'rxjs';
 import { ProductsApiService } from '../../../api-services/products/products-api.service';
 
 /**
@@ -90,6 +90,21 @@ export class CartService {
 
   remove(productId: number): void {
     this.update(this._items().filter((item) => item.productId !== productId));
+  }
+
+  refreshPrices(): Observable<void> {
+    const items = this._items();
+    if (!items.length) return of(undefined);
+
+    return forkJoin(items.map(item => this.productsApi.getById(item.productId))).pipe(
+      map(products => {
+        const prices = new Map(products.map(product => [product.id, product.price]));
+        this.update(this._items().map(item => ({
+          ...item,
+          price: prices.get(item.productId) ?? item.price
+        })));
+      })
+    );
   }
 
   clear(): void {
