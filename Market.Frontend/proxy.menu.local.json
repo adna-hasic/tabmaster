@@ -1,0 +1,10 @@
+{
+  "/Catalog/menu": {
+    "target": "https://localhost:7100",
+    "secure": false
+  },
+  "/uploads/**": {
+    "target": "https://localhost:7100",
+    "secure": false
+  }
+}

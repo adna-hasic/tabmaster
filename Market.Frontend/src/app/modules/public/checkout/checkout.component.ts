@@ -53,7 +53,10 @@ export class CheckoutComponent extends BaseComponent implements OnInit {
   private translate = inject(TranslateService);
 
   protected readonly tableOrder = inject(ActivatedRoute).snapshot.data['tableOrder'] === true;
-  protected readonly table = inject(TableSessionService).table;
+  private readonly tableSession = inject(TableSessionService);
+  protected readonly table = this.tableSession.table;
+  protected pricesOutdated = false;
+  protected pricesRefreshed = false;
 
   readonly noteMaxLength = 500;
 
@@ -91,8 +94,23 @@ export class CheckoutComponent extends BaseComponent implements OnInit {
       });
   }
 
+  refreshPrices(): void {
+    if (this.isLoading) return;
+
+    this.startLoading();
+    this.cart.refreshPrices().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => {
+        this.pricesOutdated = false;
+        this.pricesRefreshed = true;
+        this.detailsForm.controls.confirmed.setValue(false);
+        this.stopLoading();
+      },
+      error: err => this.stopLoading(getErrorMessage(err))
+    });
+  }
+
   submit(): void {
-    if (this.cart.isEmpty() || this.isLoading) {
+    if (this.cart.isEmpty() || this.isLoading || this.pricesOutdated) {
       return;
     }
     if (this.detailsForm.invalid) {
@@ -113,6 +131,7 @@ export class CheckoutComponent extends BaseComponent implements OnInit {
       items: this.cart.items().map((item) => ({
         productId: item.productId,
         quantity: item.quantity,
+        ...(table ? { expectedUnitPrice: item.price } : {}),
         note: item.note.trim() || null
       }))
     };
@@ -131,6 +150,19 @@ export class CheckoutComponent extends BaseComponent implements OnInit {
         void this.router.navigate(table ? ['/menu'] : ['/client/orders', id]);
       },
       error: (err) => {
+        if (table && err.error?.code === "table.token.invalid") {
+          if (this.table()?.token === table.token) this.tableSession.clear();
+          this.stopLoading(getErrorMessage(err));
+          this.toaster.error(getErrorMessage(err));
+          void this.router.navigate(["/menu"]);
+          return;
+        }
+        if (table && err.error?.code === "order.product.priceChanged") {
+          this.pricesOutdated = true;
+          this.pricesRefreshed = false;
+          this.stopLoading(getErrorMessage(err));
+          return;
+        }
         // greška polja "note" ide ispod polja; ostalo (npr. nema dovoljno zaliha) u banner
         if (err.error?.code === 'order.product.unavailable') {
           const item = this.cart.items().find(item => item.productId === err.error.productId);

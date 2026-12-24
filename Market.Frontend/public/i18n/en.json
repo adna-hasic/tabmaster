@@ -174,9 +174,11 @@
     "ITEMS_COUNT": "Items",
     "TOTAL_QUANTITY": "Total quantity",
     "TOTAL": "Total",
-    "PRICE_NOTE": "Cart prices are for information only; the final amount (with discounts) is calculated when you order."
+    "PRICE_NOTE": "The final amount is calculated using current product prices."
   },
   "CHECKOUT": {
+    "REFRESH_PRICES": "Refresh prices",
+    "CONFIRM_UPDATED_TOTAL": "I confirm the updated order total.",
     "TABLE_LABEL": "Table number",
     "UNAVAILABLE_ITEM": "{{name}} is temporarily unavailable. Go back to your cart and remove it before trying again.",
     "UNAVAILABLE_ITEMS": "One or more products are temporarily unavailable. Review your cart before trying again.",

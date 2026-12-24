@@ -197,6 +197,7 @@ export type ListOrdersWithItemsResponse = PageResult<ListOrdersWithItemsQueryDto
 export interface CreateOrderCommandItem {
   productId: number;
   quantity: number;
+  expectedUnitPrice?: number;
   note?: string | null;
 }
 
