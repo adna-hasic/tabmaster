@@ -74,7 +74,7 @@ public class OrderIntegrationTests
         });
         var order = await admin.GetFromJsonAsync<GetOrderByIdQueryDto>($"/Orders/{orderId}");
 
-        // Assert: 2 × 25 = 50, minus the 5% demo discount
+        // Assert: 2 × 25 = 50
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         var item = Assert.Single(order!.Items);
         Assert.Equal(itemId, item.Id);
@@ -82,8 +82,8 @@ public class OrderIntegrationTests
         Assert.Null(item.Note);
         Assert.Equal(25m, item.UnitPrice);
         Assert.Equal(50m, item.Subtotal);
-        Assert.Equal(47.50m, item.Total);
-        Assert.Equal(47.50m, order.TotalAmount);
+        Assert.Equal(50m, item.Total);
+        Assert.Equal(50m, order.TotalAmount);
 
         // Ticket 126: address and city of the user who placed the order (seeded admin)
         Assert.Equal("Maršala Tita 1", order.User.UserAddress);
@@ -128,8 +128,8 @@ public class OrderIntegrationTests
             {
                 Items = new[]
                 {
-                    new { ProductId = availableId, Quantity = 1m },
-                    new { ProductId = unavailableId, Quantity = 1m }
+                    new { ProductId = availableId, Quantity = 1m, ExpectedUnitPrice = 10m },
+                    new { ProductId = unavailableId, Quantity = 1m, ExpectedUnitPrice = 15m }
                 }
             })
         };
@@ -200,7 +200,7 @@ public class OrderIntegrationTests
         var orderId = (await response.Content.ReadFromJsonAsync<Dictionary<string, int>>())!["id"];
         var order = (await admin.GetFromJsonAsync<GetOrderByIdQueryDto>($"/Orders/{orderId}"))!;
         Assert.Equal("Order note", order.Note);
-        Assert.Equal(66.50m, order.TotalAmount);
+        Assert.Equal(70m, order.TotalAmount);
         var byProduct = order.Items.ToDictionary(item => item.Product.ProductId);
         Assert.Equal("No sugar\nExtra ice", byProduct[firstId].Note);
         Assert.Equal(longestNote, byProduct[secondId].Note);
@@ -260,6 +260,12 @@ public class OrderIntegrationTests
         Assert.Null(order.MarketUserId);
         var item = Assert.Single(order.Items);
         Assert.Equal(productId, item.ProductId);
+        Assert.Equal(10m, item.UnitPrice);
+        Assert.Equal(1m, item.Quantity);
+        Assert.Equal(10m, item.Total);
+        Assert.Null(item.DiscountPercent);
+        Assert.Null(item.DiscountAmount);
+        Assert.Equal(10m, order.TotalAmount);
         Assert.Equal("Oat milk", item.Note);
 
         var orderDetails = await admin.GetFromJsonAsync<GetOrderByIdQueryDto>($"/Orders/{orderId}");
@@ -288,6 +294,7 @@ public class OrderIntegrationTests
         using var response = await guest.SendAsync(request);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal("table.token.invalid", (await response.Content.ReadFromJsonAsync<ErrorDto>())!.Code);
         Assert.False(await db.Orders.AnyAsync(x => x.CafeTableId == table.Id));
     }
 
@@ -302,6 +309,141 @@ public class OrderIntegrationTests
         using var response = await guest.SendAsync(request);
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal("table.token.invalid", (await response.Content.ReadFromJsonAsync<ErrorDto>())!.Code);
+    }
+
+    [Fact]
+    public async Task GuestOrder_SameTable_CreatesSeparateOrders()
+    {
+        var table = await CreateCafeTableAsync(92004);
+        using var admin = await _factory.GetAuthenticatedClientAsync();
+        var productId = await CreateProductAsync(admin, 10m);
+        using var guest = _factory.CreateClient();
+        foreach (var note in new[] { "Bez šećera", "Sa mlijekom" })
+        {
+            using var request = CreateGuestOrderRequest(table.TableToken, productId, note);
+            using var response = await guest.SendAsync(request);
+            Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        }
+        await using var scope = _factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
+        var orders = await db.Orders.Include(x => x.Items).Where(x => x.CafeTableId == table.Id).ToListAsync();
+        Assert.Equal(2, orders.Count);
+        Assert.Equal(2, orders.Select(x => x.ReferenceNumber).Distinct().Count());
+        Assert.All(orders, order =>
+        {
+            Assert.Null(order.MarketUserId);
+            Assert.Equal(10m, order.TotalAmount);
+        });
+        Assert.Contains(orders, x => x.Items.Single().Note == "Bez šećera");
+        Assert.Contains(orders, x => x.Items.Single().Note == "Sa mlijekom");
+    }
+
+    [Theory]
+    [InlineData("zero")]
+    [InlineData("negative")]
+    [InlineData("fraction")]
+    [InlineData("aboveLimit")]
+    [InlineData("empty")]
+    [InlineData("nullItem")]
+    [InlineData("duplicate")]
+    [InlineData("orderNote")]
+    [InlineData("itemNote")]
+    [InlineData("missingPrice")]
+    [InlineData("negativePrice")]
+    public async Task GuestOrder_InvalidPayload_ReturnsBadRequest(string scenario)
+    {
+        var table = await CreateCafeTableAsync(92010 + Array.IndexOf(new[] { "zero", "negative", "fraction", "aboveLimit", "empty", "nullItem", "duplicate", "orderNote", "itemNote", "missingPrice", "negativePrice" }, scenario));
+        using var guest = _factory.CreateClient();
+        var item = new { ProductId = 1, Quantity = scenario switch
+        {
+            "zero" => 0m, "negative" => -1m, "fraction" => 1.5m, "aboveLimit" => 1000m, _ => 1m
+        }, ExpectedUnitPrice = scenario == "missingPrice" ? (decimal?)null : scenario == "negativePrice" ? -1m : 10m,
+            Note = scenario == "itemNote" ? new string('a', 501) : null };
+        object?[] items = scenario switch
+        {
+            "empty" => [],
+            "nullItem" => [null],
+            "duplicate" => [item, item],
+            _ => [item]
+        };
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/table-session/orders")
+        {
+            Content = JsonContent.Create(new { Items = items, Note = scenario == "orderNote" ? new string('a', 501) : null })
+        };
+        request.Headers.Add("X-Table-Token", table.TableToken);
+        using var response = await guest.SendAsync(request);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("validation.error", (await response.Content.ReadFromJsonAsync<ErrorDto>())!.Code);
+        await using var scope = _factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
+        Assert.False(await db.Orders.AnyAsync(x => x.CafeTableId == table.Id));
+    }
+
+    [Fact]
+    public async Task GuestOrder_ChangedPrice_RejectsThenAcceptsRefreshedPrice()
+    {
+        var table = await CreateCafeTableAsync(92030);
+        using var admin = await _factory.GetAuthenticatedClientAsync();
+        var firstId = await CreateProductAsync(admin, 10m);
+        var secondId = await CreateProductAsync(admin, 10m);
+        using var guest = _factory.CreateClient();
+        await using var scope = _factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
+        var product = await db.Products.SingleAsync(x => x.Id == secondId);
+        product.Price = 12.50m;
+        await db.SaveChangesAsync();
+        var itemCount = await db.OrderItems.CountAsync();
+
+        foreach (var expectedPrice in new[] { 10m, 12.50m })
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/table-session/orders")
+            {
+                Content = JsonContent.Create(new
+                {
+                    Note = "Poslužiti zajedno",
+                    Items = new[]
+                    {
+                        new { ProductId = firstId, Quantity = 1m, ExpectedUnitPrice = 10m, Note = "Bez šećera" },
+                        new { ProductId = secondId, Quantity = 2m, ExpectedUnitPrice = expectedPrice, Note = "Sa mlijekom" }
+                    }
+                })
+            };
+            request.Headers.Add("X-Table-Token", table.TableToken);
+            using var response = await guest.SendAsync(request);
+            if (expectedPrice == 10m)
+            {
+                Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+                Assert.Equal("order.product.priceChanged", (await response.Content.ReadFromJsonAsync<ErrorDto>())!.Code);
+                Assert.False(await db.Orders.AnyAsync(x => x.CafeTableId == table.Id));
+                Assert.Equal(itemCount, await db.OrderItems.CountAsync());
+            }
+            else
+            {
+                Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+                var order = await db.Orders.Include(x => x.Items).SingleAsync(x => x.CafeTableId == table.Id);
+                Assert.Equal(35m, order.TotalAmount);
+                Assert.Equal("Poslužiti zajedno", order.Note);
+                var item = order.Items.Single(x => x.ProductId == secondId);
+                Assert.Equal(12.50m, item.UnitPrice);
+                Assert.Equal(2m, item.Quantity);
+                Assert.Equal("Sa mlijekom", item.Note);
+            }
+        }
+    }
+
+    [Fact]
+    public async Task GuestOrder_NonexistentProduct_DoesNotInvalidateTable()
+    {
+        var table = await CreateCafeTableAsync(92031);
+        using var guest = _factory.CreateClient();
+        using var request = CreateGuestOrderRequest(table.TableToken, int.MaxValue);
+        using var response = await guest.SendAsync(request);
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal("entity.error", (await response.Content.ReadFromJsonAsync<ErrorDto>())!.Code);
+        await using var scope = _factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
+        Assert.False(await db.Orders.AnyAsync(x => x.CafeTableId == table.Id));
     }
 
     private async Task<CafeTableEntity> CreateCafeTableAsync(int tableNumber)
@@ -318,7 +460,7 @@ public class OrderIntegrationTests
     {
         var request = new HttpRequestMessage(HttpMethod.Post, "/api/table-session/orders")
         {
-            Content = JsonContent.Create(new { Items = new[] { new { ProductId = productId, Quantity = 1m, Note = note } } })
+            Content = JsonContent.Create(new { Items = new[] { new { ProductId = productId, Quantity = 1m, Note = note, ExpectedUnitPrice = 10m } } })
         };
 
         if (token is not null)
