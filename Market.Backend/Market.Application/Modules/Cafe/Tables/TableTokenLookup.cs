@@ -14,7 +14,7 @@ namespace Market.Application.Modules.Cafe.Tables
         {
             if (token.Length != 64 || !token.All(Uri.IsHexDigit))
             {
-                throw new MarketNotFoundException("QR kod stola nije važeći.");
+                throw new MarketNotFoundException("QR kod stola nije važeći.", "table.token.invalid");
             }
 
             var normalizedToken = token.ToUpperInvariant();
@@ -26,7 +26,7 @@ namespace Market.Application.Modules.Cafe.Tables
                     cancellationToken);
 
             return table
-                ?? throw new MarketNotFoundException("QR kod stola nije važeći.");
+                ?? throw new MarketNotFoundException("QR kod stola nije važeći.", "table.token.invalid");
         }
     }
 }

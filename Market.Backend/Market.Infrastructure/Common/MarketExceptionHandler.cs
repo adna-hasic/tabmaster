@@ -119,7 +119,16 @@ public sealed class MarketExceptionHandler(
                 message = ex.Message;
                 break;
 
-            case MarketNotFoundException:
+            case MarketNotFoundException notFound:
+                code = notFound.Code;
+                message = ex.Message;
+                break;
+
+            case MarketBusinessRuleException { Code: "order.product.priceChanged" } businessRule:
+                code = businessRule.Code;
+                message = ex.Message;
+                break;
+
             case MarketConflictException:
             case MarketBusinessRuleException:
                 code = "entity.error";

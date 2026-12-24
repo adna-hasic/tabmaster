@@ -2,5 +2,10 @@
 
 public sealed class MarketNotFoundException : Exception
 {
-    public MarketNotFoundException(string message) : base(message) { }
+    public string Code { get; }
+
+    public MarketNotFoundException(string message, string code = "entity.error") : base(message)
+    {
+        Code = code;
+    }
 }
