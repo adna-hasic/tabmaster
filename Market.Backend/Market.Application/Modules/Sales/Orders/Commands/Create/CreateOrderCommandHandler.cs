@@ -35,7 +35,7 @@ public class CreateOrderCommandHandler(IAppDbContext ctx, IAppCurrentUser curren
             OrderedAtUtc = nowUtc,
             Status = OrderStatusType.Draft,
             TotalAmount = 0m, //
-            Note = request.Note
+            Note = string.IsNullOrWhiteSpace(request.Note) ? null : request.Note.Trim()
         };
         ctx.Orders.Add(order);
         #endregion
@@ -54,9 +54,6 @@ public class CreateOrderCommandHandler(IAppDbContext ctx, IAppCurrentUser curren
         #endregion
 
         #region Create order items and calculate totals
-
-        // za demo svrhe, svi proizvodi imaju 5% popusta
-        decimal discountPercent = 0.05m;
 
         foreach (var item in request.Items)
         {
@@ -84,9 +81,14 @@ public class CreateOrderCommandHandler(IAppDbContext ctx, IAppCurrentUser curren
                     $"Nema dovoljno zaliha za proizvod {product.Name} (dostupno: {product.StockQuantity}, traženo: {item.Quantity}).");
             }
 
+            if (request.GuestTableToken is not null && item.ExpectedUnitPrice != product.Price)
+            {
+                throw new MarketBusinessRuleException("order.product.priceChanged",
+                    $"Cijena proizvoda {product.Name} je promijenjena. Osvježite cijene i ponovo potvrdite narudžbu.");
+            }
+
             decimal subtotal = RoundMoney(product.Price * item.Quantity);
-            decimal discountAmount = RoundMoney(subtotal * discountPercent);
-            decimal total = RoundMoney(subtotal - discountAmount);
+            decimal total = subtotal;
 
             var orderItem = new OrderItemEntity
             {
@@ -96,8 +98,8 @@ public class CreateOrderCommandHandler(IAppDbContext ctx, IAppCurrentUser curren
                 Note = string.IsNullOrWhiteSpace(item.Note) ? null : item.Note.Trim(),
                 UnitPrice = product.Price,
                 Subtotal = subtotal,
-                DiscountPercent = discountPercent,
-                DiscountAmount = discountAmount,
+                DiscountPercent = null,
+                DiscountAmount = null,
                 Total = total
             };
 
