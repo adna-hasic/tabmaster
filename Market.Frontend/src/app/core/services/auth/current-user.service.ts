@@ -14,6 +14,8 @@ export class CurrentUserService {
   isManager = computed(() => this.auth.isManager());
   isEmployee = computed(() => this.auth.isEmployee());
 
+  canViewTableOrders = computed(() => this.isAdmin() || this.isEmployee());
+
   get snapshot() {
     return this.auth.currentUser();
   }

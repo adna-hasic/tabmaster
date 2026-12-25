@@ -22,6 +22,12 @@ const routes: Routes = [
         loadComponent: () =>
           import('../admin/catalogs/products/products.component').then(m => m.ProductsComponent)
       },
+      {
+        path: 'table-orders',
+        canActivate: [myAuthGuard],
+        data: myAuthData({ requireViewTableOrders: true }),
+        loadComponent: () => import('./employee-orders/employee-orders.component').then(m => m.EmployeeOrdersComponent)
+      },
       { path: 'orders', component: ClientOrdersComponent },
       { path: 'orders/:id', component: ClientOrderDetailsComponent },
       // ista stranica kao /admin/profile (deklarisana u AccountModule)

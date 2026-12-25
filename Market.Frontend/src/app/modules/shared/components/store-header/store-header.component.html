@@ -49,6 +49,12 @@
           <mat-icon>manage_accounts</mat-icon>
           <span>{{ 'PUBLIC.NAV.MY_PROFILE' | translate }}</span>
         </a>
+        @if (currentUser.canViewTableOrders()) {
+          <a mat-menu-item routerLink="/client/table-orders">
+            <mat-icon>receipt_long</mat-icon>
+            <span>{{ "EMPLOYEE_ORDERS.TITLE" | translate }}</span>
+          </a>
+        }
         @if (currentUser.isEmployee() && !currentUser.isAdmin()) {
           <a mat-menu-item routerLink="/client/product-availability">
             <mat-icon>inventory_2</mat-icon>

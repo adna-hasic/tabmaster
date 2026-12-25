@@ -10,9 +10,12 @@ import {
   GetOrderByIdQueryDto,
   CreateOrderCommand,
   UpdateOrderCommand,
-  OrderStatusType
+  OrderStatusType,
+  ListTableOrdersRequest,
+  TableOrder
 } from './orders-api.models';
 import { buildHttpParams } from '../../core/models/build-http-params';
+import { PageResult } from '../../core/models/paging/page-result';
 import { CreatedResponse } from '../../core/models/created-response';
 
 @Injectable({
@@ -63,6 +66,14 @@ export class OrdersApiService {
    */
   create(payload: CreateOrderCommand): Observable<CreatedResponse> {
     return this.http.post<CreatedResponse>(this.baseUrl, payload);
+  }
+
+  listTableOrders(request: ListTableOrdersRequest): Observable<PageResult<TableOrder>> {
+    return this.http.get<PageResult<TableOrder>>(`${this.baseUrl}/table-orders`, { params: buildHttpParams(request as any) });
+  }
+
+  getTableOrderById(id: number): Observable<TableOrder> {
+    return this.http.get<TableOrder>(`${this.baseUrl}/table-orders/${id}`);
   }
 
   createForTable(token: string, payload: CreateOrderCommand): Observable<CreatedResponse> {
