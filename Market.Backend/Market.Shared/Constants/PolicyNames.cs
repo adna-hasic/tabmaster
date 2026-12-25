@@ -11,5 +11,7 @@ public static class PolicyNames
     /// </summary>
     public const string Admin = "Admin";
 
+    public const string ViewTableOrders = "ViewTableOrders";
+
     public const string ManageProductAvailability = "ManageProductAvailability";
 }

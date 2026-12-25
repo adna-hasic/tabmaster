@@ -110,6 +110,12 @@ public static class DependencyInjection
                 .RequireAuthenticatedUser()
                 .RequireClaim("is_admin", "true"));
 
+            o.AddPolicy(PolicyNames.ViewTableOrders, policy => policy
+                .RequireAuthenticatedUser()
+                .RequireAssertion(context =>
+                    context.User.HasClaim("is_admin", "true") ||
+                    context.User.HasClaim("is_employee", "true")));
+
             o.AddPolicy(PolicyNames.ManageProductAvailability, policy => policy
                 .RequireAuthenticatedUser()
                 .RequireAssertion(context =>
