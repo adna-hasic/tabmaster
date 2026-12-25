@@ -28,6 +28,7 @@ public class OrderEntity : BaseEntity
     /// </summary>
     public required DateTime OrderedAtUtc { get; set; }
     public int? CafeTableId { get; set; }
+    public PaymentMethodType? PaymentMethod { get; set; }
 
     /// <summary>
     /// Date when the order was paid (UTC). (optional)

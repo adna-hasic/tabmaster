@@ -6,6 +6,13 @@ public sealed class CreateOrderCommandValidator : AbstractValidator<CreateOrderC
 {
     public CreateOrderCommandValidator()
     {
+        RuleFor(x => x.PaymentMethod)
+            .NotNull().WithMessage("Način plaćanja je obavezan.")
+            .When(x => x.GuestTableToken is not null);
+
+        RuleFor(x => x.PaymentMethod)
+            .IsInEnum().WithMessage("Način plaćanja nije ispravan.");
+
         RuleFor(x => x.Note)
             .MaximumLength(OrderEntity.Constraints.NoteMaxLength)
             .WithMessage("Napomena za narudžbu može imati najviše {MaxLength} znakova.");
