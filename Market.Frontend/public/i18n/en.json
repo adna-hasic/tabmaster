@@ -1,4 +1,18 @@
 ﻿{
+  "EMPLOYEE_ORDERS": {
+    "TOTAL": "Total",
+    "RECEIVED": "Received",
+    "TITLE": "Table orders",
+    "REFRESH": "Refresh",
+    "LAST_REFRESH": "Last refresh",
+    "EMPTY": "No active orders.",
+    "ALL_ACTIVE": "All active",
+    "REFRESH_ERROR": "Failed to refresh orders.",
+    "TABLE": "Table",
+    "DETAILS": "Details",
+    "PREVIOUS": "Previous",
+    "NEXT": "Next"
+  },
   "MENU": {
     "EYEBROW": "TIME FOR A BREAK",
     "TITLE": "Welcome!",
@@ -470,6 +484,13 @@
     }
   },
   "ORDERS": {
+    "PAYMENT_METHOD": {
+      "LABEL": "Payment method",
+      "CASH": "Cash",
+      "CARD": "Card",
+      "UNKNOWN": "Not recorded",
+      "REQUIRED": "Select a payment method."
+    },
     "TITLE": "Orders",
     "FILTER_STATUS": "Filter by Status",
     "ALL_STATUSES": "All Statuses",

@@ -55,6 +55,7 @@ export const loadingBarInterceptor: HttpInterceptorFn = (req, next) => {
  */
 function shouldSkipLoadingBar(url: string): boolean {
   const skipPatterns = [
+    '/Orders/table-orders',
     // Polling endpoints
     '/notifications/poll',
     '/messages/poll',

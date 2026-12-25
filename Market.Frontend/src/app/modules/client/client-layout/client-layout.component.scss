@@ -8,3 +8,7 @@
 .client-content {
   flex: 1;
 }
+
+.client-content:has(app-employee-orders) {
+  background: #f7f7f7;
+}

@@ -67,6 +67,16 @@
                 <mat-error><app-fit-field-error [control]="detailsForm.controls.note" /></mat-error>
               </mat-form-field>
 
+              @if (tableOrder) {
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-label>{{ "ORDERS.PAYMENT_METHOD.LABEL" | translate }}</mat-label>
+                  <mat-select formControlName="paymentMethod" required>
+                    <mat-option [value]="PaymentMethodType.Cash">{{ "ORDERS.PAYMENT_METHOD.CASH" | translate }}</mat-option>
+                    <mat-option [value]="PaymentMethodType.Card">{{ "ORDERS.PAYMENT_METHOD.CARD" | translate }}</mat-option>
+                  </mat-select>
+                  <mat-error>{{ "ORDERS.PAYMENT_METHOD.REQUIRED" | translate }}</mat-error>
+                </mat-form-field>
+              }
               <mat-checkbox formControlName="confirmed">
                 {{ 'CHECKOUT.CONFIRM_LABEL' | translate }}
               </mat-checkbox>
@@ -121,6 +131,8 @@
               @if (tableOrder) {
                 <dt>{{ 'CHECKOUT.TABLE_LABEL' | translate }}</dt>
                 <dd>{{ table()?.tableNumber }}</dd>
+                <dt>{{ "ORDERS.PAYMENT_METHOD.LABEL" | translate }}</dt>
+                <dd>{{ (detailsForm.controls.paymentMethod.value === PaymentMethodType.Cash ? "ORDERS.PAYMENT_METHOD.CASH" : "ORDERS.PAYMENT_METHOD.CARD") | translate }}</dd>
               } @else {
                 <!-- adresa iz profila (GET /api/auth/me) – ovdje se samo prikazuje -->
                 <dt>{{ 'CHECKOUT.DELIVERY_ADDRESS' | translate }}</dt>

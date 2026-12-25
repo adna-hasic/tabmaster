@@ -1,10 +1,13 @@
-﻿namespace Market.Application.Modules.Sales.Orders.Commands.Create;
+﻿using Market.Domain.Entities.Sales;
+
+namespace Market.Application.Modules.Sales.Orders.Commands.Create;
 
 public class CreateOrderCommand : IRequest<int>
 {
     [JsonIgnore]
     public string? GuestTableToken { get; set; }
     public string? Note { get; set; }
+    public PaymentMethodType? PaymentMethod { get; set; }
 
     public List<CreateOrderCommandItem> Items { get; set; } = [];
 }

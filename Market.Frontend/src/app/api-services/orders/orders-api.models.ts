@@ -205,7 +205,13 @@ export interface CreateOrderCommandItem {
  * Command for POST /Orders
  * Corresponds to: CreateOrderCommand.cs
  */
+export enum PaymentMethodType {
+  Cash = 1,
+  Card = 2
+}
+
 export interface CreateOrderCommand {
+  paymentMethod?: PaymentMethodType | null;
   note?: string | null;
   /** bar jedna stavka, bez ponavljanja istog proizvoda */
   items: CreateOrderCommandItem[];
@@ -230,4 +236,31 @@ export interface UpdateOrderCommand {
   note?: string | null;
   /** bar jedna stavka, bez ponavljanja istog proizvoda; samo narudžba u statusu Draft */
   items: UpdateOrderCommandItem[];
+}
+
+export class ListTableOrdersRequest extends BasePagedQuery {
+  status?: OrderStatusType | null;
+}
+
+export interface TableOrderItem {
+  id: number;
+  productId: number;
+  productName: string;
+  quantity: number;
+  note: string | null;
+  unitPrice: number;
+  total: number;
+}
+
+export interface TableOrder {
+  id: number;
+  referenceNumber: string;
+  tableNumber: number;
+  orderedAtUtc: string;
+  paidAtUtc: string | null;
+  status: OrderStatusType;
+  paymentMethod: PaymentMethodType | null;
+  totalAmount: number;
+  note: string | null;
+  items: TableOrderItem[];
 }

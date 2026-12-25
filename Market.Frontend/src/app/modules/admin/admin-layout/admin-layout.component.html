@@ -85,6 +85,11 @@
         {{ 'ADMIN_PANEL.MENU.ORDERS_SECTION' | translate }}
       </div>
 
+      <a mat-list-item routerLink="/client/table-orders">
+        <mat-icon matListItemIcon>receipt_long</mat-icon>
+        <span matListItemTitle>{{ "EMPLOYEE_ORDERS.TITLE" | translate }}</span>
+      </a>
+
       <a mat-list-item routerLink="/admin/orders" routerLinkActive="active">
         <mat-icon matListItemIcon>shopping_cart</mat-icon>
         <span matListItemTitle>{{ 'ADMIN_PANEL.MENU.ORDERS' | translate }}</span>

@@ -126,6 +126,7 @@ public class OrderIntegrationTests
         {
             Content = JsonContent.Create(new
             {
+                PaymentMethod = PaymentMethodType.Cash,
                 Items = new[]
                 {
                     new { ProductId = availableId, Quantity = 1m, ExpectedUnitPrice = 10m },
@@ -257,6 +258,7 @@ public class OrderIntegrationTests
         var db = scope.ServiceProvider.GetRequiredService<DatabaseContext>();
         var order = await db.Orders.Include(x => x.Items).SingleAsync(x => x.Id == orderId);
         Assert.Equal(table.Id, order.CafeTableId);
+        Assert.Equal(PaymentMethodType.Cash, order.PaymentMethod);
         Assert.Null(order.MarketUserId);
         var item = Assert.Single(order.Items);
         Assert.Equal(productId, item.ProductId);
@@ -369,7 +371,7 @@ public class OrderIntegrationTests
         };
         using var request = new HttpRequestMessage(HttpMethod.Post, "/api/table-session/orders")
         {
-            Content = JsonContent.Create(new { Items = items, Note = scenario == "orderNote" ? new string('a', 501) : null })
+            Content = JsonContent.Create(new { PaymentMethod = PaymentMethodType.Cash, Items = items, Note = scenario == "orderNote" ? new string('a', 501) : null })
         };
         request.Headers.Add("X-Table-Token", table.TableToken);
         using var response = await guest.SendAsync(request);
@@ -401,6 +403,7 @@ public class OrderIntegrationTests
             {
                 Content = JsonContent.Create(new
                 {
+                    PaymentMethod = PaymentMethodType.Card,
                     Note = "Poslužiti zajedno",
                     Items = new[]
                     {
@@ -423,6 +426,7 @@ public class OrderIntegrationTests
                 Assert.Equal(HttpStatusCode.Created, response.StatusCode);
                 var order = await db.Orders.Include(x => x.Items).SingleAsync(x => x.CafeTableId == table.Id);
                 Assert.Equal(35m, order.TotalAmount);
+                Assert.Equal(PaymentMethodType.Card, order.PaymentMethod);
                 Assert.Equal("Poslužiti zajedno", order.Note);
                 var item = order.Items.Single(x => x.ProductId == secondId);
                 Assert.Equal(12.50m, item.UnitPrice);
@@ -460,7 +464,7 @@ public class OrderIntegrationTests
     {
         var request = new HttpRequestMessage(HttpMethod.Post, "/api/table-session/orders")
         {
-            Content = JsonContent.Create(new { Items = new[] { new { ProductId = productId, Quantity = 1m, Note = note, ExpectedUnitPrice = 10m } } })
+            Content = JsonContent.Create(new { PaymentMethod = PaymentMethodType.Cash, Items = new[] { new { ProductId = productId, Quantity = 1m, Note = note, ExpectedUnitPrice = 10m } } })
         };
 
         if (token is not null)

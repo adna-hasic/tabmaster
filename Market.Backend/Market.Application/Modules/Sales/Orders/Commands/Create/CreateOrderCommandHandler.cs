@@ -32,6 +32,7 @@ public class CreateOrderCommandHandler(IAppDbContext ctx, IAppCurrentUser curren
             ReferenceNumber = GenerateReferenceNumber(nowUtc),
             MarketUserId = userId,
             CafeTableId = cafeTableId,
+            PaymentMethod = request.PaymentMethod,
             OrderedAtUtc = nowUtc,
             Status = OrderStatusType.Draft,
             TotalAmount = 0m, //

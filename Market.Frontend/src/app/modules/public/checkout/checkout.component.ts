@@ -7,7 +7,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { AuthApiService } from '../../../api-services/auth/auth-api.service';
 import { GetMeQueryDto } from '../../../api-services/auth/auth-api.model';
 import { OrdersApiService } from '../../../api-services/orders/orders-api.service';
-import { CreateOrderCommand } from '../../../api-services/orders/orders-api.models';
+import { CreateOrderCommand, PaymentMethodType } from '../../../api-services/orders/orders-api.models';
 import { BaseComponent } from '../../../core/components/base-classes/base-component';
 import { applyServerErrors } from '../../../core/forms/server-errors';
 import { getErrorMessage } from '../../../core/interceptors/error-logging-interceptor.service';
@@ -19,6 +19,7 @@ import { ToasterService } from '../../../core/services/toaster.service';
 interface CheckoutDetailsForm {
   note: FormControl<string>;
   confirmed: FormControl<boolean>;
+  paymentMethod: FormControl<PaymentMethodType | null>;
 }
 
 /**
@@ -59,8 +60,10 @@ export class CheckoutComponent extends BaseComponent implements OnInit {
   protected pricesRefreshed = false;
 
   readonly noteMaxLength = 500;
+  protected readonly PaymentMethodType = PaymentMethodType;
 
   readonly detailsForm = new FormGroup<CheckoutDetailsForm>({
+    paymentMethod: new FormControl<PaymentMethodType | null>(null, this.tableOrder ? Validators.required : []),
     note: new FormControl('', {
       nonNullable: true,
       validators: [Validators.maxLength(this.noteMaxLength)]
@@ -127,6 +130,7 @@ export class CheckoutComponent extends BaseComponent implements OnInit {
     this.startLoading();
 
     const payload: CreateOrderCommand = {
+      ...(table ? { paymentMethod: this.detailsForm.controls.paymentMethod.value } : {}),
       note: this.detailsForm.controls.note.value.trim() || null,
       items: this.cart.items().map((item) => ({
         productId: item.productId,

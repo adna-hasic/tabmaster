@@ -5,6 +5,7 @@ using Market.Application.Modules.Sales.Orders.Queries.GetById;
 using Market.Application.Modules.Sales.Orders.Queries.List;
 using Market.Application.Modules.Sales.Orders.Queries.ListWithItems;
 using Market.Shared.Constants;
+using Market.Application.Modules.Sales.Orders.Queries.TableOrders;
 
 namespace Market.API.Controllers;
 
@@ -48,6 +49,16 @@ public class OrdersController(ISender sender) : ControllerBase
         var result = await sender.Send(query, ct);
         return result;
     }
+
+    [HttpGet("table-orders")]
+    [Authorize(Policy = PolicyNames.ViewTableOrders)]
+    public Task<PageResult<TableOrderDto>> ListTableOrders([FromQuery] ListTableOrdersQuery query, CancellationToken ct)
+        => sender.Send(query, ct);
+
+    [HttpGet("table-orders/{id:int}")]
+    [Authorize(Policy = PolicyNames.ViewTableOrders)]
+    public Task<TableOrderDto> GetTableOrder(int id, CancellationToken ct)
+        => sender.Send(new GetTableOrderByIdQuery(id), ct);
 
     [HttpPut("{id:int}/change-status")]
     [Authorize(Policy = PolicyNames.Admin)]

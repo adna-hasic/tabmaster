@@ -1,4 +1,18 @@
 ﻿{
+  "EMPLOYEE_ORDERS": {
+    "TOTAL": "Ukupno",
+    "RECEIVED": "Zaprimljena",
+    "TITLE": "Narudžbe stolova",
+    "REFRESH": "Osvježi",
+    "LAST_REFRESH": "Posljednje osvježenje",
+    "EMPTY": "Trenutno nema aktivnih narudžbi.",
+    "ALL_ACTIVE": "Sve aktivne",
+    "REFRESH_ERROR": "Osvježavanje narudžbi nije uspjelo.",
+    "TABLE": "Sto",
+    "DETAILS": "Detalji",
+    "PREVIOUS": "Prethodna",
+    "NEXT": "Sljedeća"
+  },
   "MENU": {
     "EYEBROW": "VRIJEME ZA PAUZU",
     "TITLE": "Dobro došli!",
@@ -471,6 +485,13 @@
     }
   },
   "ORDERS": {
+    "PAYMENT_METHOD": {
+      "LABEL": "Način plaćanja",
+      "CASH": "Gotovina",
+      "CARD": "Kartica",
+      "UNKNOWN": "Nije evidentiran",
+      "REQUIRED": "Odaberite način plaćanja."
+    },
     "TITLE": "Narudžbe",
     "FILTER_STATUS": "Filtriraj po Statusu",
     "ALL_STATUSES": "Svi Statusi",
